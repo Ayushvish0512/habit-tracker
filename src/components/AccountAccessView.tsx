@@ -57,13 +57,6 @@ export function AccountAccessView({
                 <span className="font-label text-[12px] leading-4 font-semibold px-3 py-1 rounded-full bg-surface border border-line text-ink-2">
                   Family &amp; Self
                 </span>
-                <button
-                  type="button"
-                  onClick={onBackToDashboard}
-                  className="lg:hidden font-label text-[12px] font-semibold px-3 py-1 rounded-full bg-primary-soft text-on-primary-soft border border-primary/30 cursor-pointer"
-                >
-                  Dashboard
-                </button>
               </div>
             </div>
 
@@ -256,9 +249,10 @@ export function AccountAccessView({
                     key={member.id}
                     type="button"
                     onClick={() => {
-                      onSignOut();
-                      // The signOut will trigger the auth gate, then we'd need to sign in as the new user
-                      // For demo purposes, we'll need to handle this differently
+                      if (!isCurrent) {
+                        onSignOut();
+                        // ProtectedRoute will redirect to /signin where user can pick another account
+                      }
                     }}
                     disabled={isCurrent}
                     className={`p-2.5 rounded-xl border flex items-center gap-2.5 text-left transition-colors cursor-pointer ${

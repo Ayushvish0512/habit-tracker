@@ -1,16 +1,10 @@
 import { DESIGN_IMAGES } from '../data/initialData';
 import { ResilientImage } from './ResilientImage';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 export function HomePage() {
-  const navigate = useNavigate();
-
-  const handleDemoClick = (screen: string) => {
-    navigate('/dashboard');
-  };
-
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-[884px] max-w-[390px] mx-auto px-page-margin py-gutter-xl flex flex-col justify-between gap-section" data-stitch-vh="min-h-[884px]===min-h-screen">
       {/* Top Bar */}
       <header className="sticky top-0 z-20 bg-background border-b border-line px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
         <div className="inline-flex items-center gap-gutter-sm">
@@ -27,19 +21,19 @@ export function HomePage() {
           <span className="font-label text-label-md px-3 py-1 rounded-full bg-primary-soft text-on-primary-soft border border-line">
             Demo Mode
           </span>
-          <button
-            onClick={() => navigate('/signin')}
+          <Link
+            to="/signin"
             className="font-label text-label-md px-3 py-1.5 rounded-full bg-surface border border-line text-ink hover:bg-surface-2 transition-colors cursor-pointer"
           >
             Sign In
-          </button>
+          </Link>
         </div>
       </header>
 
-      <main className="flex-1 px-page-margin py-section flex flex-col gap-section max-w-[390px] mx-auto w-full">
+      <main className="px-page-margin flex flex-col gap-section">
         {/* 1. Hero & Primary Entry */}
         <section aria-label="Welcome to RoutineSync Demo" className="flex flex-col gap-gutter-lg">
-          <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+          <div className="overflow-hidden rounded-lg border border-line bg-surface">
             <ResilientImage
               src="https://lh3.googleusercontent.com/aida/ALJJyrBW7XKdOAmuTlG-HDcKJRKMd_HKEfFKIl6CUdGQB_x17V5YCTOSCg4lGr-XJ3ZaLfQnDdRo0sDy3AhBMdrLjA-LGOtMJEPj7O3PIh_FBjpW8Yjwp1eCRvK_FZV_K0NGNRAZk9WbVOTqYsprztmDeoD6N5MkPyeUTQzQ2wBZLZKPRULvzaji6JFXygtIVwrXDQOOao-1PT56lzlS8wn5dJXGve-FNLqfIi7dc-Q1LRwGZTii"
               alt="Sunlit home desk with daily planner and coffee mug"
@@ -58,9 +52,9 @@ export function HomePage() {
             </p>
           </div>
           <div className="flex flex-col gap-gutter-sm">
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary transition-all duration-150 hover:opacity-90 active:scale-[0.98] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            <Link
+              to="/dashboard"
+              className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary transition-opacity duration-state-change hover:opacity-90"
             >
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                 play_arrow
@@ -68,10 +62,10 @@ export function HomePage() {
               <span className="font-label text-label-lg">
                 Open Demo Dashboard
               </span>
-            </button>
-            <button
-              onClick={() => navigate('/new-task')}
-              className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-surface text-ink border border-line transition-colors duration-150 hover:bg-surface-2 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            </Link>
+            <Link
+              to="/new-task"
+              className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-surface text-ink border border-line transition-colors duration-state-change hover:bg-surface-2"
             >
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                 add_task
@@ -79,12 +73,12 @@ export function HomePage() {
               <span className="font-label text-label-lg">
                 Try Creating a Task
               </span>
-            </button>
+            </Link>
           </div>
         </section>
 
         {/* 2. What You Will Get */}
-        <section aria-label="What you will get" className="flex flex-col gap-gutter-md">
+        <section aria-label="What you will get" className="flex flex-col gap-gutter-lg">
           <div className="flex flex-col gap-gutter-xs">
             <h2 className="font-headline text-headline-md text-ink">
               What You Will Get
@@ -93,7 +87,7 @@ export function HomePage() {
               Everything included in the RoutineSync workspace:
             </p>
           </div>
-          <div className="flex flex-col gap-gutter-md">
+          <div className="flex flex-col gap-gutter-lg">
             <article className="bg-surface border border-line rounded-lg p-gutter-lg flex items-start gap-gutter-md">
               <span className="inline-flex items-center justify-center w-10 h-10 rounded-md bg-primary-soft text-on-primary-soft shrink-0">
                 <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
@@ -230,7 +224,7 @@ export function HomePage() {
               <input
                 type="checkbox"
                 defaultChecked={true}
-                className="mt-0.5 w-5 h-5 rounded-sm border-line text-primary focus:ring-primary cursor-pointer accent-primary"
+                className="demo-check mt-0.5 w-5 h-5 rounded-sm border-line text-primary focus:ring-primary cursor-pointer accent-primary"
               />
               <div className="flex-1 min-w-0 flex flex-col gap-1">
                 <div className="flex items-center justify-between gap-gutter-sm">
@@ -249,7 +243,7 @@ export function HomePage() {
             <li className="px-gutter-lg py-gutter-md flex items-start gap-gutter-md">
               <input
                 type="checkbox"
-                className="mt-0.5 w-5 h-5 rounded-sm border-line text-primary focus:ring-primary cursor-pointer accent-primary"
+                className="demo-check mt-0.5 w-5 h-5 rounded-sm border-line text-primary focus:ring-primary cursor-pointer accent-primary"
               />
               <div className="flex-1 min-w-0 flex flex-col gap-1">
                 <div className="flex items-center justify-between gap-gutter-sm">
@@ -268,7 +262,7 @@ export function HomePage() {
             <li className="px-gutter-lg py-gutter-md flex items-start gap-gutter-md">
               <input
                 type="checkbox"
-                className="mt-0.5 w-5 h-5 rounded-sm border-line text-primary focus:ring-primary cursor-pointer accent-primary"
+                className="demo-check mt-0.5 w-5 h-5 rounded-sm border-line text-primary focus:ring-primary cursor-pointer accent-primary"
               />
               <div className="flex-1 min-w-0 flex flex-col gap-1">
                 <div className="flex items-center justify-between gap-gutter-sm">
@@ -320,9 +314,9 @@ export function HomePage() {
                 />
               </div>
             </div>
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary transition-all duration-150 hover:opacity-90 active:scale-[0.98] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            <Link
+              to="/dashboard"
+              className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary transition-opacity duration-state-change hover:opacity-90"
             >
               <span className="font-label text-label-lg">
                 Launch Demo Dashboard
@@ -330,7 +324,7 @@ export function HomePage() {
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                 arrow_forward
               </span>
-            </button>
+            </Link>
           </article>
         </section>
       </main>

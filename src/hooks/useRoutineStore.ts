@@ -235,27 +235,29 @@ export function useRoutineStore() {
   };
 
   const signIn = (email: string) => {
-    const cleanEmail = email.trim() || 'alex@routinesync.app';
-    const matchedMember = state.members.find(
-      (m) => m.email?.toLowerCase() === cleanEmail.toLowerCase()
-    );
-    const derivedName =
-      matchedMember?.name ||
-      cleanEmail
-        .split('@')[0]
-        .replace(/[._-]+/g, ' ')
-        .replace(/\b\w/g, (c) => c.toUpperCase()) ||
-      'Alex';
+    setState((prev) => {
+      const cleanEmail = email.trim() || 'alex@routinesync.app';
+      const matchedMember = prev.members.find(
+        (m) => m.email?.toLowerCase() === cleanEmail.toLowerCase()
+      );
+      const derivedName =
+        matchedMember?.name ||
+        cleanEmail
+          .split('@')[0]
+          .replace(/[._-]+/g, ' ')
+          .replace(/\b\w/g, (c) => c.toUpperCase()) ||
+        'Alex';
 
-    setState((prev) => ({
-      ...prev,
-      user: {
-        signedIn: true,
-        email: cleanEmail,
-        name: derivedName,
-        avatarUrl: matchedMember?.avatarUrl ?? prev.user.avatarUrl,
-      },
-    }));
+      return {
+        ...prev,
+        user: {
+          signedIn: true,
+          email: cleanEmail,
+          name: derivedName,
+          avatarUrl: matchedMember?.avatarUrl ?? prev.user.avatarUrl,
+        },
+      };
+    });
   };
 
   const signOut = () => {

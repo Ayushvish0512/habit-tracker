@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { HomePage } from './components/HomePage';
 import { SignInPage } from './components/SignInPage';
 import { AccountAccessView } from './components/AccountAccessView';
@@ -9,14 +9,17 @@ import { DashboardView } from './components/DashboardView';
 import { HabitsView } from './components/HabitsView';
 import { NewTaskView } from './components/NewTaskView';
 import { NotificationsModal } from './components/NotificationsModal';
+import { NotFoundPage } from './components/NotFoundPage';
 import { TaskDetailModal } from './components/TaskDetailModal';
 import { TasksView } from './components/TasksView';
 import { NewTaskInput, useRoutineStore } from './hooks/useRoutineStore';
 import { AppScreen, RoutineTask } from './types';
 
+// ProtectedRoute - redirects to signin if not authenticated
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user } = useRoutineStore();
   return user.signedIn ? <>{children}</> : <Navigate to="/signin" replace />;
+// PublicRoute - redirects to dashboard if already authenticated
 }
 
 function PublicRoute({ children }: { children: React.ReactNode }) {
@@ -24,317 +27,7 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
   return !user.signedIn ? <>{children}</> : <Navigate to="/dashboard" replace />;
 }
 
-function AppRoutes() {
-  const {
-    user,
-    members,
-    tasks,
-    settings,
-    notifications,
-    toggleTask,
-    addTask,
-    updateTask,
-    deleteTask,
-    inviteMember,
-    removeMember,
-    updateSettings,
-    markNotificationRead,
-    markAllNotificationsRead,
-    signIn,
-    signOut,
-  } = useRoutineStore();
-
-  const [activeScreen, setActiveScreen] = useState<AppScreen>('dashboard');
-  const [siderOpen, setSiderOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [selectedTask, setSelectedTask] = useState<RoutineTask | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 2600);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
-
-  const unreadCount = notifications.filter((n) => !n.read).length;
-
-  const handleCreateTask = (input: NewTaskInput) => {
-    const created = addTask(input);
-    if (created) {
-      setToast(
-        created.isPrivate
-          ? 'Private task saved to your schedule'
-          : 'Task saved & shared with Family'
-      );
-      setActiveScreen('dashboard');
-    }
-  };
-
-  const handleSignOut = () => {
-    signOut();
-    setActiveScreen('dashboard');
-  };
-
-  const handleInviteMember = (name: string, relation: 'Family' | 'Friend') => {
-    const added = inviteMember(name, relation);
-    if (added) {
-      setToast(`${added.name} (${added.relation}) added to Shared Profile`);
-    }
-  };
-
-  return (
-    <Routes>
-      {/* Public routes - only accessible when not signed in */}
-      <Route
-        path="/"
-        element={
-          <PublicRoute>
-            <HomePage />
-          </PublicRoute>
-        }
-      />
-      <Route
-        path="/signin"
-        element={
-          <PublicRoute>
-            <SignInPage
-              onSignIn={(email) => {
-                signIn(email);
-              }}
-              members={members}
-            />
-          </PublicRoute>
-        }
-      />
-
-      {/* Protected routes - only accessible when signed in */}
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute>
-            <AppLayout
-              activeScreen="dashboard"
-              setActiveScreen={setActiveScreen}
-              siderOpen={siderOpen}
-              setSiderOpen={setSiderOpen}
-              notificationsOpen={notificationsOpen}
-              setNotificationsOpen={setNotificationsOpen}
-              selectedTask={selectedTask}
-              setSelectedTask={setSelectedTask}
-              toast={toast}
-              unreadCount={unreadCount}
-              user={user}
-              members={members}
-              tasks={tasks}
-              settings={settings}
-              notifications={notifications}
-              toggleTask={toggleTask}
-              addTask={addTask}
-              updateTask={updateTask}
-              deleteTask={deleteTask}
-              inviteMember={inviteMember}
-              removeMember={removeMember}
-              updateSettings={updateSettings}
-              markNotificationRead={markNotificationRead}
-              markAllNotificationsRead={markAllNotificationsRead}
-              signIn={signIn}
-              signOut={signOut}
-              handleCreateTask={handleCreateTask}
-              handleSignOut={handleSignOut}
-              handleInviteMember={handleInviteMember}
-            />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/new-task"
-        element={
-          <ProtectedRoute>
-            <AppLayout
-              activeScreen="new-task"
-              setActiveScreen={setActiveScreen}
-              siderOpen={siderOpen}
-              setSiderOpen={setSiderOpen}
-              notificationsOpen={notificationsOpen}
-              setNotificationsOpen={setNotificationsOpen}
-              selectedTask={selectedTask}
-              setSelectedTask={setSelectedTask}
-              toast={toast}
-              unreadCount={unreadCount}
-              user={user}
-              members={members}
-              tasks={tasks}
-              settings={settings}
-              notifications={notifications}
-              toggleTask={toggleTask}
-              addTask={addTask}
-              updateTask={updateTask}
-              deleteTask={deleteTask}
-              inviteMember={inviteMember}
-              removeMember={removeMember}
-              updateSettings={updateSettings}
-              markNotificationRead={markNotificationRead}
-              markAllNotificationsRead={markAllNotificationsRead}
-              signIn={signIn}
-              signOut={signOut}
-              handleCreateTask={handleCreateTask}
-              handleSignOut={handleSignOut}
-              handleInviteMember={handleInviteMember}
-            />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/tasks"
-        element={
-          <ProtectedRoute>
-            <AppLayout
-              activeScreen="tasks"
-              setActiveScreen={setActiveScreen}
-              siderOpen={siderOpen}
-              setSiderOpen={setSiderOpen}
-              notificationsOpen={notificationsOpen}
-              setNotificationsOpen={setNotificationsOpen}
-              selectedTask={selectedTask}
-              setSelectedTask={setSelectedTask}
-              toast={toast}
-              unreadCount={unreadCount}
-              user={user}
-              members={members}
-              tasks={tasks}
-              settings={settings}
-              notifications={notifications}
-              toggleTask={toggleTask}
-              addTask={addTask}
-              updateTask={updateTask}
-              deleteTask={deleteTask}
-              inviteMember={inviteMember}
-              removeMember={removeMember}
-              updateSettings={updateSettings}
-              markNotificationRead={markNotificationRead}
-              markAllNotificationsRead={markAllNotificationsRead}
-              signIn={signIn}
-              signOut={signOut}
-              handleCreateTask={handleCreateTask}
-              handleSignOut={handleSignOut}
-              handleInviteMember={handleInviteMember}
-            />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/habits"
-        element={
-          <ProtectedRoute>
-            <AppLayout
-              activeScreen="habits"
-              setActiveScreen={setActiveScreen}
-              siderOpen={siderOpen}
-              setSiderOpen={setSiderOpen}
-              notificationsOpen={notificationsOpen}
-              setNotificationsOpen={setNotificationsOpen}
-              selectedTask={selectedTask}
-              setSelectedTask={setSelectedTask}
-              toast={toast}
-              unreadCount={unreadCount}
-              user={user}
-              members={members}
-              tasks={tasks}
-              settings={settings}
-              notifications={notifications}
-              toggleTask={toggleTask}
-              addTask={addTask}
-              updateTask={updateTask}
-              deleteTask={deleteTask}
-              inviteMember={inviteMember}
-              removeMember={removeMember}
-              updateSettings={updateSettings}
-              markNotificationRead={markNotificationRead}
-              markAllNotificationsRead={markAllNotificationsRead}
-              signIn={signIn}
-              signOut={signOut}
-              handleCreateTask={handleCreateTask}
-              handleSignOut={handleSignOut}
-              handleInviteMember={handleInviteMember}
-            />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/account-access"
-        element={
-          <ProtectedRoute>
-            <AppLayout
-              activeScreen="account-access"
-              setActiveScreen={setActiveScreen}
-              siderOpen={siderOpen}
-              setSiderOpen={setSiderOpen}
-              notificationsOpen={notificationsOpen}
-              setNotificationsOpen={setNotificationsOpen}
-              selectedTask={selectedTask}
-              setSelectedTask={setSelectedTask}
-              toast={toast}
-              unreadCount={unreadCount}
-              user={user}
-              members={members}
-              tasks={tasks}
-              settings={settings}
-              notifications={notifications}
-              toggleTask={toggleTask}
-              addTask={addTask}
-              updateTask={updateTask}
-              deleteTask={deleteTask}
-              inviteMember={inviteMember}
-              removeMember={removeMember}
-              updateSettings={updateSettings}
-              markNotificationRead={markNotificationRead}
-              markAllNotificationsRead={markAllNotificationsRead}
-              signIn={signIn}
-              signOut={signOut}
-              handleCreateTask={handleCreateTask}
-              handleSignOut={handleSignOut}
-              handleInviteMember={handleInviteMember}
-            />
-          </ProtectedRoute>
-        }
-      />
-    </Routes>
-  );
-}
-
-interface AppLayoutProps {
-  activeScreen: AppScreen;
-  setActiveScreen: (screen: AppScreen) => void;
-  siderOpen: boolean;
-  setSiderOpen: (open: boolean) => void;
-  notificationsOpen: boolean;
-  setNotificationsOpen: (open: boolean) => void;
-  selectedTask: RoutineTask | null;
-  setSelectedTask: (task: RoutineTask | null) => void;
-  toast: string | null;
-  unreadCount: number;
-  user: any;
-  members: any[];
-  tasks: any[];
-  settings: any;
-  notifications: any[];
-  toggleTask: (id: string) => void;
-  addTask: (input: NewTaskInput) => any;
-  updateTask: (id: string, updates: any) => void;
-  deleteTask: (id: string) => void;
-  inviteMember: (name: string, relation: 'Family' | 'Friend') => any;
-  removeMember: (id: string) => void;
-  updateSettings: (settings: any) => void;
-  markNotificationRead: (id: string) => void;
-  markAllNotificationsRead: () => void;
-  signIn: (email: string) => void;
-  signOut: () => void;
-  handleCreateTask: (input: NewTaskInput) => void;
-  handleSignOut: () => void;
-  handleInviteMember: (name: string, relation: 'Family' | 'Friend') => void;
-}
-
-function AppLayout({
+function DashboardLayout({
   activeScreen,
   setActiveScreen,
   siderOpen,
@@ -344,6 +37,8 @@ function AppLayout({
   selectedTask,
   setSelectedTask,
   toast,
+  setToast,
+  handleNavigate,
   unreadCount,
   user,
   members,
@@ -369,7 +64,7 @@ function AppLayout({
     <>
       <AppShell
         activeScreen={activeScreen}
-        onNavigate={setActiveScreen}
+        onNavigate={handleNavigate}
         onOpenSider={() => setSiderOpen(true)}
         onOpenNotifications={() => setNotificationsOpen(true)}
         unreadNotifications={unreadCount}
@@ -384,7 +79,7 @@ function AppLayout({
             settings={settings}
             onToggleTask={toggleTask}
             onSelectTask={setSelectedTask}
-            onNavigate={setActiveScreen}
+            onNavigate={handleNavigate}
           />
         )}
 
@@ -393,7 +88,7 @@ function AppLayout({
             user={user}
             members={members}
             onCreateTask={handleCreateTask}
-            onCancel={() => setActiveScreen('dashboard')}
+            onCancel={() => handleNavigate('dashboard')}
           />
         )}
 
@@ -407,7 +102,7 @@ function AppLayout({
               deleteTask(id);
               setToast('Task removed');
             }}
-            onNavigate={setActiveScreen}
+            onNavigate={handleNavigate}
           />
         )}
 
@@ -416,7 +111,7 @@ function AppLayout({
             tasks={tasks}
             members={members}
             onToggleTask={toggleTask}
-            onNavigate={setActiveScreen}
+            onNavigate={handleNavigate}
           />
         )}
 
@@ -427,7 +122,7 @@ function AppLayout({
             onSignOut={handleSignOut}
             onInviteMember={handleInviteMember}
             onRemoveMember={removeMember}
-            onBackToDashboard={() => setActiveScreen('dashboard')}
+            onBackToDashboard={() => handleNavigate('dashboard')}
           />
         )}
       </AppShell>
@@ -438,7 +133,7 @@ function AppLayout({
         user={user}
         settings={settings}
         onUpdateSettings={updateSettings}
-        onNavigate={setActiveScreen}
+        onNavigate={handleNavigate}
         onSignOut={handleSignOut}
       />
 
@@ -474,6 +169,342 @@ function AppLayout({
         </div>
       )}
     </>
+  );
+}
+
+interface AppLayoutProps {
+  activeScreen: AppScreen;
+  setActiveScreen: (screen: AppScreen) => void;
+  siderOpen: boolean;
+  setSiderOpen: (open: boolean) => void;
+  notificationsOpen: boolean;
+  setNotificationsOpen: (open: boolean) => void;
+  selectedTask: RoutineTask | null;
+  setSelectedTask: (task: RoutineTask | null) => void;
+  toast: string | null;
+  setToast: (toast: string | null) => void;
+  handleNavigate: (screen: AppScreen) => void;
+  unreadCount: number;
+  user: any;
+  members: any[];
+  tasks: any[];
+  settings: any;
+  notifications: any[];
+  toggleTask: (id: string) => void;
+  addTask: (input: NewTaskInput) => any;
+  updateTask: (id: string, updates: any) => void;
+  deleteTask: (id: string) => void;
+  inviteMember: (name: string, relation: 'Family' | 'Friend') => any;
+  removeMember: (id: string) => void;
+  updateSettings: (settings: any) => void;
+  markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: () => void;
+  signIn: (email: string) => void;
+  signOut: () => void;
+  handleCreateTask: (input: NewTaskInput) => void;
+  handleSignOut: () => void;
+  handleInviteMember: (name: string, relation: 'Family' | 'Friend') => void;
+}
+
+function AppRoutes() {
+  const {
+    user,
+    members,
+    tasks,
+    settings,
+    notifications,
+    toggleTask,
+    addTask,
+    updateTask,
+    deleteTask,
+    inviteMember,
+    removeMember,
+    updateSettings,
+    markNotificationRead,
+    markAllNotificationsRead,
+    signIn,
+    signOut,
+  } = useRoutineStore();
+
+  const [activeScreen, setActiveScreen] = useState<AppScreen>('dashboard');
+  const [siderOpen, setSiderOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<RoutineTask | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  const handleNavigate = (screen: AppScreen) => {
+    const pathMap: Record<AppScreen, string> = {
+      dashboard: '/dashboard',
+      'new-task': '/new-task',
+      tasks: '/tasks',
+      habits: '/habits',
+      'account-access': '/account-access',
+    };
+    navigate(pathMap[screen]);
+  };
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
+  const handleCreateTask = (input: NewTaskInput) => {
+    const created = addTask(input);
+    if (created) {
+      setToast(
+        created.isPrivate
+          ? 'Private task saved to your schedule'
+          : 'Task saved & shared with Family'
+      );
+      handleNavigate('dashboard');
+    }
+  };
+
+  const handleSignOut = () => {
+    signOut();
+    navigate('/signin', { replace: true });
+  };
+
+  const handleInviteMember = (name: string, relation: 'Family' | 'Friend') => {
+    const added = inviteMember(name, relation);
+    if (added) {
+      setToast(`${added.name} (${added.relation}) added to Shared Profile`);
+    }
+  };
+
+  return (
+    <Routes>
+      {/* Public routes - only accessible when not signed in */}
+      <Route
+        path="/"
+        element={
+          <PublicRoute>
+            <HomePage />
+          </PublicRoute>
+        }
+      />
+      <Route
+        path="/signin"
+        element={
+          <PublicRoute>
+            <SignInPage
+              onSignIn={(email) => {
+                signIn(email);
+                navigate('/dashboard', { replace: true });
+              }}
+              members={members}
+            />
+          </PublicRoute>
+        }
+      />
+
+      {/* Protected routes - only accessible when signed in */}
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <DashboardLayout
+              activeScreen="dashboard"
+              setActiveScreen={setActiveScreen}
+              siderOpen={siderOpen}
+              setSiderOpen={setSiderOpen}
+              notificationsOpen={notificationsOpen}
+              setNotificationsOpen={setNotificationsOpen}
+              selectedTask={selectedTask}
+              setSelectedTask={setSelectedTask}
+              toast={toast}
+              setToast={setToast}
+              handleNavigate={handleNavigate}
+              unreadCount={unreadCount}
+              user={user}
+              members={members}
+              tasks={tasks}
+              settings={settings}
+              notifications={notifications}
+              toggleTask={toggleTask}
+              addTask={addTask}
+              updateTask={updateTask}
+              deleteTask={deleteTask}
+              inviteMember={inviteMember}
+              removeMember={removeMember}
+              updateSettings={updateSettings}
+              markNotificationRead={markNotificationRead}
+              markAllNotificationsRead={markAllNotificationsRead}
+              signIn={signIn}
+              signOut={signOut}
+              handleCreateTask={handleCreateTask}
+              handleSignOut={handleSignOut}
+              handleInviteMember={handleInviteMember}
+            />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/new-task"
+        element={
+          <ProtectedRoute>
+            <DashboardLayout
+              activeScreen="new-task"
+              setActiveScreen={setActiveScreen}
+              siderOpen={siderOpen}
+              setSiderOpen={setSiderOpen}
+              notificationsOpen={notificationsOpen}
+              setNotificationsOpen={setNotificationsOpen}
+              selectedTask={selectedTask}
+              setSelectedTask={setSelectedTask}
+              toast={toast}
+              setToast={setToast}
+              handleNavigate={handleNavigate}
+              unreadCount={unreadCount}
+              user={user}
+              members={members}
+              tasks={tasks}
+              settings={settings}
+              notifications={notifications}
+              toggleTask={toggleTask}
+              addTask={addTask}
+              updateTask={updateTask}
+              deleteTask={deleteTask}
+              inviteMember={inviteMember}
+              removeMember={removeMember}
+              updateSettings={updateSettings}
+              markNotificationRead={markNotificationRead}
+              markAllNotificationsRead={markAllNotificationsRead}
+              signIn={signIn}
+              signOut={signOut}
+              handleCreateTask={handleCreateTask}
+              handleSignOut={handleSignOut}
+              handleInviteMember={handleInviteMember}
+            />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/tasks"
+        element={
+          <ProtectedRoute>
+            <DashboardLayout
+              activeScreen="tasks"
+              setActiveScreen={setActiveScreen}
+              siderOpen={siderOpen}
+              setSiderOpen={setSiderOpen}
+              notificationsOpen={notificationsOpen}
+              setNotificationsOpen={setNotificationsOpen}
+              selectedTask={selectedTask}
+              setSelectedTask={setSelectedTask}
+              toast={toast}
+              setToast={setToast}
+              handleNavigate={handleNavigate}
+              unreadCount={unreadCount}
+              user={user}
+              members={members}
+              tasks={tasks}
+              settings={settings}
+              notifications={notifications}
+              toggleTask={toggleTask}
+              addTask={addTask}
+              updateTask={updateTask}
+              deleteTask={deleteTask}
+              inviteMember={inviteMember}
+              removeMember={removeMember}
+              updateSettings={updateSettings}
+              markNotificationRead={markNotificationRead}
+              markAllNotificationsRead={markAllNotificationsRead}
+              signIn={signIn}
+              signOut={signOut}
+              handleCreateTask={handleCreateTask}
+              handleSignOut={handleSignOut}
+              handleInviteMember={handleInviteMember}
+            />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/habits"
+        element={
+          <ProtectedRoute>
+            <DashboardLayout
+              activeScreen="habits"
+              setActiveScreen={setActiveScreen}
+              siderOpen={siderOpen}
+              setSiderOpen={setSiderOpen}
+              notificationsOpen={notificationsOpen}
+              setNotificationsOpen={setNotificationsOpen}
+              selectedTask={selectedTask}
+              setSelectedTask={setSelectedTask}
+              toast={toast}
+              setToast={setToast}
+              handleNavigate={handleNavigate}
+              unreadCount={unreadCount}
+              user={user}
+              members={members}
+              tasks={tasks}
+              settings={settings}
+              notifications={notifications}
+              toggleTask={toggleTask}
+              addTask={addTask}
+              updateTask={updateTask}
+              deleteTask={deleteTask}
+              inviteMember={inviteMember}
+              removeMember={removeMember}
+              updateSettings={updateSettings}
+              markNotificationRead={markNotificationRead}
+              markAllNotificationsRead={markAllNotificationsRead}
+              signIn={signIn}
+              signOut={signOut}
+              handleCreateTask={handleCreateTask}
+              handleSignOut={handleSignOut}
+              handleInviteMember={handleInviteMember}
+            />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/account-access"
+        element={
+          <ProtectedRoute>
+            <DashboardLayout
+              activeScreen="account-access"
+              setActiveScreen={setActiveScreen}
+              siderOpen={siderOpen}
+              setSiderOpen={setSiderOpen}
+              notificationsOpen={notificationsOpen}
+              setNotificationsOpen={setNotificationsOpen}
+              selectedTask={selectedTask}
+              setSelectedTask={setSelectedTask}
+              toast={toast}
+              setToast={setToast}
+              handleNavigate={handleNavigate}
+              unreadCount={unreadCount}
+              user={user}
+              members={members}
+              tasks={tasks}
+              settings={settings}
+              notifications={notifications}
+              toggleTask={toggleTask}
+              addTask={addTask}
+              updateTask={updateTask}
+              deleteTask={deleteTask}
+              inviteMember={inviteMember}
+              removeMember={removeMember}
+              updateSettings={updateSettings}
+              markNotificationRead={markNotificationRead}
+              markAllNotificationsRead={markAllNotificationsRead}
+              signIn={signIn}
+              signOut={signOut}
+              handleCreateTask={handleCreateTask}
+              handleSignOut={handleSignOut}
+              handleInviteMember={handleInviteMember}
+            />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   );
 }
 

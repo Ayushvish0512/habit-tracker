@@ -1,6 +1,8 @@
-import { useState, FormEvent } from 'react';
+import { useState, FormEvent, useEffect } from 'react';
 import { DESIGN_IMAGES } from '../data/initialData';
 import { ResilientImage } from './ResilientImage';
+
+const LAST_EMAIL_KEY = 'routinesync_last_email';
 
 interface SignInPageProps {
   onSignIn: (email: string) => void;
@@ -8,10 +10,22 @@ interface SignInPageProps {
 }
 
 export function SignInPage({ onSignIn, members }: SignInPageProps) {
-  const [email, setEmail] = useState('alex@routinesync.app');
+  const [email, setEmail] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem(LAST_EMAIL_KEY) || 'alex@routinesync.app';
+    }
+    return 'alex@routinesync.app';
+  });
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
+
+  useEffect(() => {
+    if (rememberMe && email) {
+      localStorage.setItem(LAST_EMAIL_KEY, email);
+    }
+  }, [email, rememberMe]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -22,7 +36,7 @@ export function SignInPage({ onSignIn, members }: SignInPageProps) {
       return;
     }
     if (!password.trim()) {
-      setError('Enter your password');
+      setError('Enter your password (demo: any password works)');
       return;
     }
 
@@ -37,7 +51,7 @@ export function SignInPage({ onSignIn, members }: SignInPageProps) {
   };
 
   const handleForgotPassword = () => {
-    setError(`Reset instructions sent to ${email || 'your email'}.`);
+    setError(`Reset instructions sent to ${email || 'your email'}. (Demo: use any password)`);
   };
 
   return (
@@ -158,6 +172,19 @@ export function SignInPage({ onSignIn, members }: SignInPageProps) {
                 </div>
               </label>
 
+              {/* Remember Me */}
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="w-4 h-4 rounded-sm border-line text-primary focus:ring-primary cursor-pointer accent-primary"
+                />
+                <span className="font-label text-[12px] leading-4 font-medium text-ink">
+                  Remember me
+                </span>
+              </label>
+
               {error && (
                 <p className="font-label text-[12px] text-danger bg-danger/10 border border-danger/20 rounded-lg px-3 py-2">
                   {error}
@@ -199,7 +226,7 @@ export function SignInPage({ onSignIn, members }: SignInPageProps) {
             {/* Quick Demo Account Switcher */}
             <div className="pt-2 border-t border-line">
               <p className="font-label text-[12px] leading-4 font-medium text-ink-2 text-center mb-3">
-                Quick demo accounts
+                Quick demo accounts (click to sign in)
               </p>
               <div className="grid grid-cols-3 gap-2">
                 {members.map((member) => (
@@ -224,6 +251,9 @@ export function SignInPage({ onSignIn, members }: SignInPageProps) {
                   </button>
                 ))}
               </div>
+              <p className="font-label text-[10px] leading-4 text-ink-2 text-center mt-2">
+                Demo mode: any password works
+              </p>
             </div>
           </article>
         </section>
