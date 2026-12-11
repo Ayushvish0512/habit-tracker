@@ -1,327 +1,297 @@
+import { useState } from 'react';
 import { DESIGN_IMAGES } from '../data/initialData';
 import { ResilientImage } from './ResilientImage';
 import { Link } from 'react-router-dom';
 
 export function HomePage() {
+  // Added state to make the demo sandbox genuinely interactive
+  const [tasks, setTasks] = useState([
+    {
+      id: 1,
+      title: 'Morning Blood Pressure Pill',
+      tag: 'Health',
+      tagColor: 'bg-purple-50 text-purple-700 border-purple-100',
+      meta: 'Assigned by Family · 08:00 AM · Daily',
+      checked: true,
+    },
+    {
+      id: 2,
+      title: 'Book Flight Tickets to Mumbai',
+      tag: 'Errands',
+      tagColor: 'bg-indigo-50 text-indigo-700 border-indigo-100',
+      meta: 'Self (Private) · Due today · Trip prep',
+      checked: false,
+    },
+    {
+      id: 3,
+      title: 'Bike Wash and Chain Lube',
+      tag: 'Chores',
+      tagColor: 'bg-orange-50 text-orange-700 border-orange-100',
+      meta: 'Shared with Friends · Saturday 10:00 AM',
+      checked: false,
+    },
+  ]);
+
+  const toggleTask = (id: number) => {
+    setTasks((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, checked: !t.checked } : t))
+    );
+  };
+
+  const completedCount = tasks.filter((t) => t.checked).length;
+
   return (
-    <div className="min-h-[884px] max-w-[390px] mx-auto px-page-margin py-gutter-xl flex flex-col justify-between gap-section" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div className="min-h-screen bg-gray-50 max-w-md mx-auto shadow-2xl overflow-hidden relative font-sans">
       {/* Top Bar */}
-      <header className="sticky top-0 z-20 bg-background border-b border-line px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
-        <div className="inline-flex items-center gap-gutter-sm">
-          <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary text-on-primary">
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+      <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-gray-100 px-5 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-200">
+            <span className="material-symbols-outlined text-xl" aria-hidden="true">
               sync_saved_locally
             </span>
-          </span>
-          <span className="font-title text-title-md text-ink">
+          </div>
+          <span className="font-bold text-lg text-gray-900 tracking-tight">
             RoutineSync
           </span>
         </div>
-        <div className="flex items-center gap-gutter-sm">
-          <span className="font-label text-label-md px-3 py-1 rounded-full bg-primary-soft text-on-primary-soft border border-line">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
             Demo Mode
           </span>
           <Link
             to="/signin"
-            className="font-label text-label-md px-3 py-1.5 rounded-full bg-surface border border-line text-ink hover:bg-surface-2 transition-colors cursor-pointer"
+            className="text-sm font-medium px-4 py-2 rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
           >
             Sign In
           </Link>
         </div>
       </header>
 
-      <main className="px-page-margin flex flex-col gap-section">
+      <main className="px-5 py-6 flex flex-col gap-8">
         {/* 1. Hero & Primary Entry */}
-        <section aria-label="Welcome to RoutineSync Demo" className="flex flex-col gap-gutter-lg">
-          <div className="overflow-hidden rounded-lg border border-line bg-surface">
+        <section aria-label="Welcome to RoutineSync Demo" className="flex flex-col gap-5">
+          <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm group">
             <ResilientImage
               src="https://lh3.googleusercontent.com/aida/ALJJyrBW7XKdOAmuTlG-HDcKJRKMd_HKEfFKIl6CUdGQB_x17V5YCTOSCg4lGr-XJ3ZaLfQnDdRo0sDy3AhBMdrLjA-LGOtMJEPj7O3PIh_FBjpW8Yjwp1eCRvK_FZV_K0NGNRAZk9WbVOTqYsprztmDeoD6N5MkPyeUTQzQ2wBZLZKPRULvzaji6JFXygtIVwrXDQOOao-1PT56lzlS8wn5dJXGve-FNLqfIi7dc-Q1LRwGZTii"
               alt="Sunlit home desk with daily planner and coffee mug"
               variant="banner"
               fallbackText="RoutineSync · Sunlit Daily Planner"
-              className="w-full h-44 object-cover"
+              className="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105"
             />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
           </div>
-          <div className="flex flex-col gap-gutter-sm">
-            <h1 className="font-display text-display-lg-mobile text-ink text-balance">
-              Try RoutineSync in Demo Mode
+          
+          <div className="flex flex-col gap-3 text-center sm:text-left">
+            <h1 className="text-3xl font-bold text-gray-900 tracking-tight leading-tight">
+              Try RoutineSync in{' '}
+              <span className="text-indigo-600">Demo Mode</span>
             </h1>
-            <p className="font-body text-body-md text-ink-2 text-pretty">
+            <p className="text-gray-600 leading-relaxed">
               Explore how daily habits, one-time errands, biweekly chores, and
               shared family tasks work together before creating your account.
             </p>
           </div>
-          <div className="flex flex-col gap-gutter-sm">
+
+          <div className="flex flex-col gap-3">
             <Link
               to="/dashboard"
-              className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary transition-opacity duration-state-change hover:opacity-90"
+              className="w-full inline-flex items-center justify-center gap-2 h-12 px-5 rounded-xl bg-indigo-600 text-white font-semibold shadow-md shadow-indigo-200 hover:bg-indigo-700 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm transition-all duration-200"
             >
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              <span className="material-symbols-outlined text-xl" aria-hidden="true">
                 play_arrow
               </span>
-              <span className="font-label text-label-lg">
-                Open Demo Dashboard
-              </span>
+              Open Demo Dashboard
             </Link>
             <Link
               to="/new-task"
-              className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-surface text-ink border border-line transition-colors duration-state-change hover:bg-surface-2"
+              className="w-full inline-flex items-center justify-center gap-2 h-12 px-5 rounded-xl bg-white text-gray-700 border border-gray-200 font-semibold hover:bg-gray-50 hover:border-gray-300 active:scale-[0.98] transition-all duration-200"
             >
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              <span className="material-symbols-outlined text-xl text-gray-500" aria-hidden="true">
                 add_task
               </span>
-              <span className="font-label text-label-lg">
-                Try Creating a Task
-              </span>
+              Try Creating a Task
             </Link>
           </div>
         </section>
 
         {/* 2. What You Will Get */}
-        <section aria-label="What you will get" className="flex flex-col gap-gutter-lg">
-          <div className="flex flex-col gap-gutter-xs">
-            <h2 className="font-headline text-headline-md text-ink">
-              What You Will Get
-            </h2>
-            <p className="font-body text-body-md text-ink-2">
-              Everything included in the RoutineSync workspace:
-            </p>
+        <section aria-label="What you will get" className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <h2 className="text-xl font-bold text-gray-900">What You Will Get</h2>
+            <p className="text-gray-600">Everything included in the RoutineSync workspace:</p>
           </div>
-          <div className="flex flex-col gap-gutter-lg">
-            <article className="bg-surface border border-line rounded-lg p-gutter-lg flex items-start gap-gutter-md">
-              <span className="inline-flex items-center justify-center w-10 h-10 rounded-md bg-primary-soft text-on-primary-soft shrink-0">
-                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                  calendar_month
+          <div className="flex flex-col gap-4">
+            {[
+              {
+                icon: 'calendar_month',
+                bg: 'bg-indigo-50',
+                text: 'text-indigo-600',
+                title: 'Flexible Task Timing',
+                desc: 'Schedule one-time errands, daily habits, biweekly chores, whole-day reminders, or exact-time alerts like 08:00 AM medicine.',
+              },
+              {
+                icon: 'group',
+                bg: 'bg-purple-50',
+                text: 'text-purple-600',
+                title: 'Shared & Private Profiles',
+                desc: 'Let family and friends add tasks to your shared list, while marking personal plans as Self (Private) so only you can see them.',
+              },
+              {
+                icon: 'local_fire_department',
+                bg: 'bg-orange-50',
+                text: 'text-orange-600',
+                title: 'Built-in Habit Tracker',
+                desc: 'Follow daily streaks and completion rates across your household without switching to a separate habit app.',
+              },
+            ].map((feature, i) => (
+              <article
+                key={i}
+                className="bg-white border border-gray-100 rounded-2xl p-5 flex items-start gap-4 shadow-sm hover:shadow-md transition-shadow duration-200"
+              >
+                <span
+                  className={`inline-flex items-center justify-center w-11 h-11 rounded-xl ${feature.bg} ${feature.text} shrink-0`}
+                >
+                  <span className="material-symbols-outlined text-2xl" aria-hidden="true">
+                    {feature.icon}
+                  </span>
                 </span>
-              </span>
-              <div className="flex flex-col gap-1">
-                <h3 className="font-title text-title-md text-ink">
-                  Flexible Task Timing
-                </h3>
-                <p className="font-body text-body-md text-ink-2">
-                  Schedule one-time errands, daily habits, biweekly chores,
-                  whole-day reminders, or exact-time alerts like 08:00 AM medicine.
-                </p>
-              </div>
-            </article>
-            <article className="bg-surface border border-line rounded-lg p-gutter-lg flex items-start gap-gutter-md">
-              <span className="inline-flex items-center justify-center w-10 h-10 rounded-md bg-tertiary text-on-tertiary shrink-0">
-                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                  group
-                </span>
-              </span>
-              <div className="flex flex-col gap-1">
-                <h3 className="font-title text-title-md text-ink">
-                  Shared &amp; Private Profiles
-                </h3>
-                <p className="font-body text-body-md text-ink-2">
-                  Let family and friends add tasks to your shared list, while
-                  marking personal plans as Self (Private) so only you can see them.
-                </p>
-              </div>
-            </article>
-            <article className="bg-surface border border-line rounded-lg p-gutter-lg flex items-start gap-gutter-md">
-              <span className="inline-flex items-center justify-center w-10 h-10 rounded-md bg-success text-on-success shrink-0">
-                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                  local_fire_department
-                </span>
-              </span>
-              <div className="flex flex-col gap-1">
-                <h3 className="font-title text-title-md text-ink">
-                  Built-in Habit Tracker
-                </h3>
-                <p className="font-body text-body-md text-ink-2">
-                  Follow daily streaks and completion rates across your household
-                  without switching to a separate habit app.
-                </p>
-              </div>
-            </article>
+                <div className="flex flex-col gap-1">
+                  <h3 className="font-semibold text-gray-900">{feature.title}</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">{feature.desc}</p>
+                </div>
+              </article>
+            ))}
           </div>
         </section>
 
         {/* 3. How to Use RoutineSync in Demo Mode */}
-        <section aria-label="How to use this app in demo mode" className="flex flex-col gap-gutter-md">
-          <div className="flex flex-col gap-gutter-xs">
-            <h2 className="font-headline text-headline-md text-ink">
-              How to Use the Demo
-            </h2>
-            <p className="font-body text-body-md text-ink-2">
-              Four quick ways to test every screen:
-            </p>
+        <section aria-label="How to use this app in demo mode" className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <h2 className="text-xl font-bold text-gray-900">How to Use the Demo</h2>
+            <p className="text-gray-600">Four quick ways to test every screen:</p>
           </div>
-          <article className="bg-surface border border-line rounded-lg divide-y divide-line">
-            <div className="p-gutter-lg flex items-start gap-gutter-md">
-              <span className="material-symbols-outlined text-[22px] text-primary shrink-0 mt-0.5" aria-hidden="true">
-                dashboard
-              </span>
-              <div className="flex flex-col gap-1">
-                <h3 className="font-title text-title-md text-ink">
-                  Filter &amp; Tick Off Today's List
-                </h3>
-                <p className="font-body text-body-md text-ink-2">
-                  On Home, tap the Habits, Chores, Errands, or Health chips,
-                  search by keyword, and check off completed items.
-                </p>
+          <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
+            {[
+              {
+                icon: 'dashboard',
+                title: "Filter & Tick Off Today's List",
+                desc: "On Home, tap the Habits, Chores, Errands, or Health chips, search by keyword, and check off completed items.",
+              },
+              {
+                icon: 'add_circle',
+                title: 'Create Shared or Private Tasks',
+                desc: 'Tap New Task in the footer to pick an assignee, choose One-time, Recurring, or Biweekly, and toggle Private Task.',
+              },
+              {
+                icon: 'menu',
+                title: 'Adjust App Settings in the Sider',
+                desc: 'Tap the top-left menu button to manage notification reminders, camera and mic permissions, and private task lock.',
+              },
+              {
+                icon: 'person',
+                title: 'Manage Family & Friends Access',
+                desc: 'Open Profile in the footer to sign in or invite household members so they can add tasks directly to your schedule.',
+              },
+            ].map((step, i) => (
+              <div
+                key={i}
+                className={`p-5 flex items-start gap-4 ${
+                  i !== 3 ? 'border-b border-gray-100' : ''
+                } hover:bg-gray-50/50 transition-colors`}
+              >
+                <span className="material-symbols-outlined text-2xl text-indigo-600 shrink-0 mt-0.5" aria-hidden="true">
+                  {step.icon}
+                </span>
+                <div className="flex flex-col gap-1">
+                  <h3 className="font-semibold text-gray-900">{step.title}</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">{step.desc}</p>
+                </div>
               </div>
-            </div>
-            <div className="p-gutter-lg flex items-start gap-gutter-md">
-              <span className="material-symbols-outlined text-[22px] text-primary shrink-0 mt-0.5" aria-hidden="true">
-                add_circle
-              </span>
-              <div className="flex flex-col gap-1">
-                <h3 className="font-title text-title-md text-ink">
-                  Create Shared or Private Tasks
-                </h3>
-                <p className="font-body text-body-md text-ink-2">
-                  Tap New Task in the footer to pick an assignee, choose One-time,
-                  Recurring, or Biweekly, and toggle Private Task.
-                </p>
-              </div>
-            </div>
-            <div className="p-gutter-lg flex items-start gap-gutter-md">
-              <span className="material-symbols-outlined text-[22px] text-primary shrink-0 mt-0.5" aria-hidden="true">
-                menu
-              </span>
-              <div className="flex flex-col gap-1">
-                <h3 className="font-title text-title-md text-ink">
-                  Adjust App Settings in the Sider
-                </h3>
-                <p className="font-body text-body-md text-ink-2">
-                  Tap the top-left menu button to manage notification reminders,
-                  camera and mic permissions, and private task lock.
-                </p>
-              </div>
-            </div>
-            <div className="p-gutter-lg flex items-start gap-gutter-md">
-              <span className="material-symbols-outlined text-[22px] text-primary shrink-0 mt-0.5" aria-hidden="true">
-                person
-              </span>
-              <div className="flex flex-col gap-1">
-                <h3 className="font-title text-title-md text-ink">
-                  Manage Family &amp; Friends Access
-                </h3>
-                <p className="font-body text-body-md text-ink-2">
-                  Open Profile in the footer to sign in or invite household
-                  members so they can add tasks directly to your schedule.
-                </p>
-              </div>
-            </div>
-          </article>
+            ))}
+          </div>
         </section>
 
         {/* 4. Interactive Demo Sandbox */}
-        <section aria-label="Try ticking a demo task" className="flex flex-col gap-gutter-md">
+        <section aria-label="Try ticking a demo task" className="flex flex-col gap-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-headline text-headline-md text-ink">
-              Try It Right Here
-            </h2>
-            <span className="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-surface-2 border border-line text-ink-2 tabular-nums">
-              1 of 3 done
+            <h2 className="text-xl font-bold text-gray-900">Try It Right Here</h2>
+            <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200 tabular-nums">
+              {completedCount} of {tasks.length} done
             </span>
           </div>
-          <ul className="bg-surface border border-line rounded-lg divide-y divide-line overflow-hidden">
-            <li className="px-gutter-lg py-gutter-md flex items-start gap-gutter-md">
-              <input
-                type="checkbox"
-                defaultChecked={true}
-                className="demo-check mt-0.5 w-5 h-5 rounded-sm border-line text-primary focus:ring-primary cursor-pointer accent-primary"
-              />
-              <div className="flex-1 min-w-0 flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-gutter-sm">
-                  <span className="font-label text-label-lg text-ink">
-                    Morning Blood Pressure Pill
-                  </span>
-                  <span className="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-tertiary text-on-tertiary shrink-0">
-                    Health
-                  </span>
-                </div>
-                <span className="font-label text-label-sm text-ink-2 tabular-nums">
-                  Assigned by Family · 08:00 AM · Daily
-                </span>
-              </div>
-            </li>
-            <li className="px-gutter-lg py-gutter-md flex items-start gap-gutter-md">
-              <input
-                type="checkbox"
-                className="demo-check mt-0.5 w-5 h-5 rounded-sm border-line text-primary focus:ring-primary cursor-pointer accent-primary"
-              />
-              <div className="flex-1 min-w-0 flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-gutter-sm">
-                  <span className="font-label text-label-lg text-ink">
-                    Book Flight Tickets to Mumbai
-                  </span>
-                  <span className="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft shrink-0">
-                    Errands
+          <ul className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm divide-y divide-gray-100">
+            {tasks.map((task) => (
+              <li
+                key={task.id}
+                className="p-5 flex items-start gap-4 group cursor-pointer hover:bg-gray-50/50 transition-colors"
+                onClick={() => toggleTask(task.id)}
+              >
+                <input
+                  type="checkbox"
+                  checked={task.checked}
+                  onChange={() => toggleTask(task.id)}
+                  className="mt-1 w-5 h-5 rounded-md border-gray-300 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-0 cursor-pointer transition-all"
+                  onClick={(e) => e.stopPropagation()} // Prevent double-firing
+                />
+                <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span
+                      className={`font-medium text-gray-900 transition-all duration-200 ${
+                        task.checked ? 'line-through text-gray-400' : ''
+                      }`}
+                    >
+                      {task.title}
+                    </span>
+                    <span
+                      className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border shrink-0 ${task.tagColor}`}
+                    >
+                      {task.tag}
+                    </span>
+                  </div>
+                  <span className="text-xs text-gray-500 font-medium tabular-nums">
+                    {task.meta}
                   </span>
                 </div>
-                <span className="font-label text-label-sm text-ink-2">
-                  Self (Private) · Due today · Trip prep
-                </span>
-              </div>
-            </li>
-            <li className="px-gutter-lg py-gutter-md flex items-start gap-gutter-md">
-              <input
-                type="checkbox"
-                className="demo-check mt-0.5 w-5 h-5 rounded-sm border-line text-primary focus:ring-primary cursor-pointer accent-primary"
-              />
-              <div className="flex-1 min-w-0 flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-gutter-sm">
-                  <span className="font-label text-label-lg text-ink">
-                    Bike Wash and Chain Lube
-                  </span>
-                  <span className="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary shrink-0">
-                    Chores
-                  </span>
-                </div>
-                <span className="font-label text-label-sm text-ink-2 tabular-nums">
-                  Shared with Friends · Saturday 10:00 AM
-                </span>
-              </div>
-            </li>
+              </li>
+            ))}
           </ul>
         </section>
 
         {/* 5. Bottom CTA */}
-        <section aria-label="Start using RoutineSync">
-          <article className="bg-surface border border-line rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
-            <div className="flex items-center justify-between gap-gutter-sm">
-              <div className="flex flex-col gap-0.5">
-                <h2 className="font-title text-title-md text-ink">
-                  Ready for the full experience?
-                </h2>
-                <p className="font-body text-body-md text-ink-2">
-                  Jump straight into the live demo dashboard.
-                </p>
+        <section aria-label="Start using RoutineSync" className="pb-8">
+          <article className="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-2xl p-6 flex flex-col gap-5 text-white shadow-lg shadow-indigo-200">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-col gap-1">
+                <h2 className="text-lg font-bold">Ready for the full experience?</h2>
+                <p className="text-indigo-100 text-sm">Jump straight into the live demo dashboard.</p>
               </div>
               <div className="flex -space-x-2 shrink-0">
                 <ResilientImage
                   src={DESIGN_IMAGES.avatarAlex}
                   alt="Alex"
                   fallbackText="Alex"
-                  className="w-8 h-8 rounded-full object-cover border-2 border-surface"
+                  className="w-9 h-9 rounded-full object-cover border-2 border-indigo-600"
                 />
                 <ResilientImage
                   src={DESIGN_IMAGES.avatarMaya}
                   alt="Maya"
                   fallbackText="Maya"
-                  className="w-8 h-8 rounded-full object-cover border-2 border-surface"
+                  className="w-9 h-9 rounded-full object-cover border-2 border-indigo-600"
                 />
                 <ResilientImage
                   src={DESIGN_IMAGES.avatarSam}
                   alt="Sam"
                   fallbackText="Sam"
-                  className="w-8 h-8 rounded-full object-cover border-2 border-surface"
+                  className="w-9 h-9 rounded-full object-cover border-2 border-indigo-600"
                 />
               </div>
             </div>
             <Link
               to="/dashboard"
-              className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary transition-opacity duration-state-change hover:opacity-90"
+              className="w-full inline-flex items-center justify-center gap-2 h-12 px-5 rounded-xl bg-white text-indigo-700 font-bold shadow-sm hover:bg-indigo-50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
             >
-              <span className="font-label text-label-lg">
-                Launch Demo Dashboard
-              </span>
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              Launch Demo Dashboard
+              <span className="material-symbols-outlined text-xl" aria-hidden="true">
                 arrow_forward
               </span>
             </Link>
