@@ -10,7 +10,7 @@ export function HomePage() {
       id: 1,
       title: 'Morning Blood Pressure Pill',
       tag: 'Health',
-      tagColor: 'bg-purple-50 text-purple-700 border-purple-100',
+      tagColor: 'bg-[#008F8B]/10 text-[#008F8B] border-[#008F8B]/20',
       meta: 'Assigned by Family · 08:00 AM · Daily',
       checked: true,
     },
@@ -18,7 +18,7 @@ export function HomePage() {
       id: 2,
       title: 'Book Flight Tickets to Mumbai',
       tag: 'Errands',
-      tagColor: 'bg-indigo-50 text-indigo-700 border-indigo-100',
+      tagColor: 'bg-[#008F8B]/10 text-[#008F8B] border-[#008F8B]/20',
       meta: 'Self (Private) · Due today · Trip prep',
       checked: false,
     },
@@ -26,7 +26,7 @@ export function HomePage() {
       id: 3,
       title: 'Bike Wash and Chain Lube',
       tag: 'Chores',
-      tagColor: 'bg-orange-50 text-orange-700 border-orange-100',
+      tagColor: 'bg-[#C46300]/10 text-[#C46300] border-[#C46300]/20',
       meta: 'Shared with Friends · Saturday 10:00 AM',
       checked: false,
     },
@@ -41,26 +41,26 @@ export function HomePage() {
   const completedCount = tasks.filter((t) => t.checked).length;
 
   return (
-    <div className="min-h-screen bg-gray-50 max-w-md mx-auto shadow-2xl overflow-hidden relative font-sans">
+    <div className="min-h-screen bg-background max-w-md mx-auto shadow-2xl overflow-hidden relative font-sans">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-gray-100 px-5 py-4 flex items-center justify-between">
+      <header className="sticky top-0 z-30 bg-surface/80 backdrop-blur-md border-b border-line px-5 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-200">
+          <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm">
             <span className="material-symbols-outlined text-xl" aria-hidden="true">
               sync_saved_locally
             </span>
           </div>
-          <span className="font-bold text-lg text-gray-900 tracking-tight">
+          <span className="font-bold text-lg text-ink tracking-tight">
             RoutineSync
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary-soft text-primary border border-primary-soft">
             Demo Mode
           </span>
           <Link
             to="/signin"
-            className="text-sm font-medium px-4 py-2 rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
+            className="text-sm font-medium px-4 py-2 rounded-full bg-surface-2 text-ink-2 hover:bg-line transition-colors"
           >
             Sign In
           </Link>
@@ -70,7 +70,7 @@ export function HomePage() {
       <main className="px-5 py-6 flex flex-col gap-8">
         {/* 1. Hero & Primary Entry */}
         <section aria-label="Welcome to RoutineSync Demo" className="flex flex-col gap-5">
-          <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm group">
+          <div className="relative overflow-hidden rounded-2xl border border-line bg-surface shadow-sm group">
             <ResilientImage
               src="https://lh3.googleusercontent.com/aida/ALJJyrBW7XKdOAmuTlG-HDcKJRKMd_HKEfFKIl6CUdGQB_x17V5YCTOSCg4lGr-XJ3ZaLfQnDdRo0sDy3AhBMdrLjA-LGOtMJEPj7O3PIh_FBjpW8Yjwp1eCRvK_FZV_K0NGNRAZk9WbVOTqYsprztmDeoD6N5MkPyeUTQzQ2wBZLZKPRULvzaji6JFXygtIVwrXDQOOao-1PT56lzlS8wn5dJXGve-FNLqfIi7dc-Q1LRwGZTii"
               alt="Sunlit home desk with daily planner and coffee mug"
@@ -82,11 +82,13 @@ export function HomePage() {
           </div>
           
           <div className="flex flex-col gap-3 text-center sm:text-left">
-            <h1 className="text-3xl font-bold text-gray-900 tracking-tight leading-tight">
+            <h1 className="text-3xl font-bold text-ink tracking-tight leading-tight">
               Try RoutineSync in{' '}
-              <span className="text-indigo-600">Demo Mode</span>
+              <span className="text-primary">
+                Demo Mode
+              </span>
             </h1>
-            <p className="text-gray-600 leading-relaxed">
+            <p className="text-ink-2 leading-relaxed">
               Explore how daily habits, one-time errands, biweekly chores, and
               shared family tasks work together before creating your account.
             </p>
@@ -95,7 +97,7 @@ export function HomePage() {
           <div className="flex flex-col gap-3">
             <Link
               to="/dashboard"
-              className="w-full inline-flex items-center justify-center gap-2 h-12 px-5 rounded-xl bg-indigo-600 text-white font-semibold shadow-md shadow-indigo-200 hover:bg-indigo-700 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm transition-all duration-200"
+              className="w-full inline-flex items-center justify-center gap-2 h-12 px-5 rounded-xl bg-primary text-white font-semibold shadow-md hover:bg-[#C9004B] hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm transition-all duration-200"
             >
               <span className="material-symbols-outlined text-xl" aria-hidden="true">
                 play_arrow
@@ -104,9 +106,9 @@ export function HomePage() {
             </Link>
             <Link
               to="/new-task"
-              className="w-full inline-flex items-center justify-center gap-2 h-12 px-5 rounded-xl bg-white text-gray-700 border border-gray-200 font-semibold hover:bg-gray-50 hover:border-gray-300 active:scale-[0.98] transition-all duration-200"
+              className="w-full inline-flex items-center justify-center gap-2 h-12 px-5 rounded-xl bg-surface text-ink-2 border border-line font-semibold hover:bg-surface-2 hover:border-line active:scale-[0.98] transition-all duration-200"
             >
-              <span className="material-symbols-outlined text-xl text-gray-500" aria-hidden="true">
+              <span className="material-symbols-outlined text-xl text-ink-2" aria-hidden="true">
                 add_task
               </span>
               Try Creating a Task
@@ -117,36 +119,36 @@ export function HomePage() {
         {/* 2. What You Will Get */}
         <section aria-label="What you will get" className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <h2 className="text-xl font-bold text-gray-900">What You Will Get</h2>
-            <p className="text-gray-600">Everything included in the RoutineSync workspace:</p>
+            <h2 className="text-xl font-bold text-ink">What You Will Get</h2>
+            <p className="text-ink-2">Everything included in the RoutineSync workspace:</p>
           </div>
           <div className="flex flex-col gap-4">
             {[
               {
                 icon: 'calendar_month',
-                bg: 'bg-indigo-50',
-                text: 'text-indigo-600',
+                bg: 'bg-primary-soft',
+                text: 'text-primary',
                 title: 'Flexible Task Timing',
                 desc: 'Schedule one-time errands, daily habits, biweekly chores, whole-day reminders, or exact-time alerts like 08:00 AM medicine.',
               },
               {
                 icon: 'group',
-                bg: 'bg-purple-50',
-                text: 'text-purple-600',
+                bg: 'bg-[#C46300]/10',
+                text: 'text-[#C46300]',
                 title: 'Shared & Private Profiles',
                 desc: 'Let family and friends add tasks to your shared list, while marking personal plans as Self (Private) so only you can see them.',
               },
               {
                 icon: 'local_fire_department',
-                bg: 'bg-orange-50',
-                text: 'text-orange-600',
+                bg: 'bg-[#008F8B]/10',
+                text: 'text-[#008F8B]',
                 title: 'Built-in Habit Tracker',
                 desc: 'Follow daily streaks and completion rates across your household without switching to a separate habit app.',
               },
             ].map((feature, i) => (
               <article
                 key={i}
-                className="bg-white border border-gray-100 rounded-2xl p-5 flex items-start gap-4 shadow-sm hover:shadow-md transition-shadow duration-200"
+                className="bg-surface border border-line rounded-2xl p-5 flex items-start gap-4 shadow-sm hover:shadow-md transition-shadow duration-200"
               >
                 <span
                   className={`inline-flex items-center justify-center w-11 h-11 rounded-xl ${feature.bg} ${feature.text} shrink-0`}
@@ -156,8 +158,8 @@ export function HomePage() {
                   </span>
                 </span>
                 <div className="flex flex-col gap-1">
-                  <h3 className="font-semibold text-gray-900">{feature.title}</h3>
-                  <p className="text-sm text-gray-600 leading-relaxed">{feature.desc}</p>
+                  <h3 className="font-semibold text-ink">{feature.title}</h3>
+                  <p className="text-sm text-ink-2 leading-relaxed">{feature.desc}</p>
                 </div>
               </article>
             ))}
@@ -167,10 +169,10 @@ export function HomePage() {
         {/* 3. How to Use RoutineSync in Demo Mode */}
         <section aria-label="How to use this app in demo mode" className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <h2 className="text-xl font-bold text-gray-900">How to Use the Demo</h2>
-            <p className="text-gray-600">Four quick ways to test every screen:</p>
+            <h2 className="text-xl font-bold text-ink">How to Use the Demo</h2>
+            <p className="text-ink-2">Four quick ways to test every screen:</p>
           </div>
-          <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
+          <div className="bg-surface border border-line rounded-2xl overflow-hidden shadow-sm">
             {[
               {
                 icon: 'dashboard',
@@ -196,15 +198,15 @@ export function HomePage() {
               <div
                 key={i}
                 className={`p-5 flex items-start gap-4 ${
-                  i !== 3 ? 'border-b border-gray-100' : ''
-                } hover:bg-gray-50/50 transition-colors`}
+                  i !== 3 ? 'border-b border-line' : ''
+                } hover:bg-surface-2/50 transition-colors`}
               >
-                <span className="material-symbols-outlined text-2xl text-indigo-600 shrink-0 mt-0.5" aria-hidden="true">
+                <span className="material-symbols-outlined text-2xl text-primary shrink-0 mt-0.5" aria-hidden="true">
                   {step.icon}
                 </span>
                 <div className="flex flex-col gap-1">
-                  <h3 className="font-semibold text-gray-900">{step.title}</h3>
-                  <p className="text-sm text-gray-600 leading-relaxed">{step.desc}</p>
+                  <h3 className="font-semibold text-ink">{step.title}</h3>
+                  <p className="text-sm text-ink-2 leading-relaxed">{step.desc}</p>
                 </div>
               </div>
             ))}
@@ -214,30 +216,30 @@ export function HomePage() {
         {/* 4. Interactive Demo Sandbox */}
         <section aria-label="Try ticking a demo task" className="flex flex-col gap-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-gray-900">Try It Right Here</h2>
-            <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200 tabular-nums">
+            <h2 className="text-xl font-bold text-ink">Try It Right Here</h2>
+            <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-surface-2 text-ink-2 border border-line tabular-nums">
               {completedCount} of {tasks.length} done
             </span>
           </div>
-          <ul className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm divide-y divide-gray-100">
+          <ul className="bg-surface border border-line rounded-2xl overflow-hidden shadow-sm divide-y divide-line">
             {tasks.map((task) => (
               <li
                 key={task.id}
-                className="p-5 flex items-start gap-4 group cursor-pointer hover:bg-gray-50/50 transition-colors"
+                className="p-5 flex items-start gap-4 group cursor-pointer hover:bg-surface-2/50 transition-colors"
                 onClick={() => toggleTask(task.id)}
               >
                 <input
                   type="checkbox"
                   checked={task.checked}
                   onChange={() => toggleTask(task.id)}
-                  className="mt-1 w-5 h-5 rounded-md border-gray-300 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-0 cursor-pointer transition-all"
+                  className="mt-1 w-5 h-5 rounded-md border-line text-primary focus:ring-primary focus:ring-offset-0 cursor-pointer transition-all"
                   onClick={(e) => e.stopPropagation()} // Prevent double-firing
                 />
                 <div className="flex-1 min-w-0 flex flex-col gap-1.5">
                   <div className="flex items-center justify-between gap-3">
                     <span
-                      className={`font-medium text-gray-900 transition-all duration-200 ${
-                        task.checked ? 'line-through text-gray-400' : ''
+                      className={`font-medium text-ink transition-all duration-200 ${
+                        task.checked ? 'line-through text-ink-2' : ''
                       }`}
                     >
                       {task.title}
@@ -248,7 +250,7 @@ export function HomePage() {
                       {task.tag}
                     </span>
                   </div>
-                  <span className="text-xs text-gray-500 font-medium tabular-nums">
+                  <span className="text-xs text-ink-2 font-medium tabular-nums">
                     {task.meta}
                   </span>
                 </div>
@@ -259,36 +261,36 @@ export function HomePage() {
 
         {/* 5. Bottom CTA */}
         <section aria-label="Start using RoutineSync" className="pb-8">
-          <article className="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-2xl p-6 flex flex-col gap-5 text-white shadow-lg shadow-indigo-200">
+          <article className="bg-gradient-to-br from-primary to-[#C9004B] rounded-2xl p-6 flex flex-col gap-5 text-white shadow-lg">
             <div className="flex items-center justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <h2 className="text-lg font-bold">Ready for the full experience?</h2>
-                <p className="text-indigo-100 text-sm">Jump straight into the live demo dashboard.</p>
+                <p className="text-primary-soft text-sm">Jump straight into the live demo dashboard.</p>
               </div>
               <div className="flex -space-x-2 shrink-0">
                 <ResilientImage
                   src={DESIGN_IMAGES.avatarAlex}
                   alt="Alex"
                   fallbackText="Alex"
-                  className="w-9 h-9 rounded-full object-cover border-2 border-indigo-600"
+                  className="w-9 h-9 rounded-full object-cover border-2 border-primary"
                 />
                 <ResilientImage
                   src={DESIGN_IMAGES.avatarMaya}
                   alt="Maya"
                   fallbackText="Maya"
-                  className="w-9 h-9 rounded-full object-cover border-2 border-indigo-600"
+                  className="w-9 h-9 rounded-full object-cover border-2 border-primary"
                 />
                 <ResilientImage
                   src={DESIGN_IMAGES.avatarSam}
                   alt="Sam"
                   fallbackText="Sam"
-                  className="w-9 h-9 rounded-full object-cover border-2 border-indigo-600"
+                  className="w-9 h-9 rounded-full object-cover border-2 border-primary"
                 />
               </div>
             </div>
             <Link
               to="/dashboard"
-              className="w-full inline-flex items-center justify-center gap-2 h-12 px-5 rounded-xl bg-white text-indigo-700 font-bold shadow-sm hover:bg-indigo-50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+              className="w-full inline-flex items-center justify-center gap-2 h-12 px-5 rounded-xl bg-surface text-primary font-bold shadow-sm hover:bg-primary-soft hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
             >
               Launch Demo Dashboard
               <span className="material-symbols-outlined text-xl" aria-hidden="true">
