@@ -1,0 +1,6 @@
+{
+  "name": "RoutineSync",
+  "description": "Manage shared household routines, personal habits, chores, errands, and health schedules with family and friends.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

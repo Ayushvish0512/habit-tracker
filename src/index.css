@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #F6005E;
+  --color-on-primary: #121212;
+  --color-primary-soft: #FFE7E9;
+  --color-on-primary-soft: #1B1314;
+  --color-secondary: #C46300;
+  --color-on-secondary: #141414;
+  --color-tertiary: #008F8B;
+  --color-on-tertiary: #171717;
+  --color-background: #FBF7F7;
+  --color-on-background: #1B1314;
+  --color-surface: #FFFFFF;
+  --color-on-surface: #1B1314;
+  --color-surface-2: #F4EFEF;
+  --color-on-surface-2: #1B1314;
+  --color-ink: #1B1314;
+  --color-ink-2: #605758;
+  --color-line: #E3DADB;
+  --color-inverse: #1B1314;
+  --color-on-inverse: #FFFFFF;
+  --color-success: #217B44;
+  --color-on-success: #FFFFFF;
+  --color-warning: #AB6C00;
+  --color-on-warning: #0D0D0D;
+  --color-danger: #BE423F;
+  --color-on-danger: #FFFFFF;
+
+  --font-display: "Archivo", sans-serif;
+  --font-headline: "Archivo", sans-serif;
+  --font-title: "Archivo", sans-serif;
+  --font-body: "Geist", sans-serif;
+  --font-label: "Geist", sans-serif;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

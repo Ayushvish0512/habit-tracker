@@ -1,0 +1,341 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — RoutineSync</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F6005E',
+        'on-primary': '#121212',
+        'primary-soft': '#FFE7E9',
+        'on-primary-soft': '#1B1314',
+        'secondary': '#C46300',
+        'on-secondary': '#141414',
+        'tertiary': '#008F8B',
+        'on-tertiary': '#171717',
+        'background': '#FBF7F7',
+        'on-background': '#1B1314',
+        'surface': '#FFFFFF',
+        'on-surface': '#1B1314',
+        'surface-2': '#F4EFEF',
+        'on-surface-2': '#1B1314',
+        'ink': '#1B1314',
+        'ink-2': '#605758',
+        'line': '#E3DADB',
+        'inverse': '#1B1314',
+        'on-inverse': '#FFFFFF',
+        'success': '#217B44',
+        'on-success': '#FFFFFF',
+        'warning': '#AB6C00',
+        'on-warning': '#0D0D0D',
+        'danger': '#BE423F',
+        'on-danger': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- App Bar -->
+    <header class="sticky top-0 z-20 bg-background border-b border-line px-page-margin py-gutter-md flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCTDYOM_d2mluYs8RsfXYC14R4mccgA57AjFYZHFUerE078g_cwtGrD_JWk-mbmlPLJu3uffZxsN0iYWug2LRPWNWTOOS_lVFnb9ItZ8luY2CE7reAA_gZaOhsfjPoCcZXY3_naYs0cYShEaIz2-qeVSW5XxVg-O1er-gRomkePR2voGqcQ5KxhbgqHEjNspE7fLZbyRkiiHQS7w3VRdXt8OfrXYHLr7_RZ6rfUakqPR4WjXBw" alt="Alex" class="w-11 h-11 rounded-full object-cover border border-line shrink-0">
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink-2">RoutineSync · Good morning</span>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-ink">Alex</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface border border-line text-ink transition-colors duration-state-change hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+          </button>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Quick Add" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface border border-line text-ink transition-colors duration-state-change hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-[20px]">add</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-baseline justify-between gap-gutter-sm">
+        <span data-design-text-token="title-md" class="font-title text-title-md text-ink">Dashboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink-2 tabular-nums">Friday, December 11, 2026</span>
+      </div>
+    </header>
+
+    <main class="px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- 1. Status Card -->
+      <section aria-label="RoutineSync Progress">
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface text-on-surface border border-line rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-ink-2">RoutineSync Progress</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-ink tabular-nums">12 Active Days Streak</h2>
+            </div>
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary-soft text-on-primary-soft shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_fire_department</span>
+            </span>
+          </div>
+
+          <div class="bg-surface-2 border border-line rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-ink tabular-nums">84% completion rate across Family and Friends</p>
+            <div class="w-full h-2 rounded-full bg-surface border border-line overflow-hidden">
+              <div class="h-full w-[84%] rounded-full bg-primary"></div>
+            </div>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-ink-2 tabular-nums">4 of 5 tasks finished today</p>
+          </div>
+
+          <footer class="flex items-center justify-between">
+            <div class="flex -space-x-2">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCTDYOM_d2mluYs8RsfXYC14R4mccgA57AjFYZHFUerE078g_cwtGrD_JWk-mbmlPLJu3uffZxsN0iYWug2LRPWNWTOOS_lVFnb9ItZ8luY2CE7reAA_gZaOhsfjPoCcZXY3_naYs0cYShEaIz2-qeVSW5XxVg-O1er-gRomkePR2voGqcQ5KxhbgqHEjNspE7fLZbyRkiiHQS7w3VRdXt8OfrXYHLr7_RZ6rfUakqPR4WjXBw" alt="Alex" class="w-7 h-7 rounded-full object-cover border-2 border-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCZg2ITvBkSmzg9j0Ue9csSvpD6g9C3Rx6N5fqaWrn5CAUXkrHSFwMXOQQsW0gknF7Sej8J20F3sOh2KU1Edcu-Zo3UIZQOoMmbA8L8kVDei5jHgyv-UAl2wPQtPcj53t-JILWd73VWRmckmbT3W5NkGcDNXhSV7mx7ai8IZq7g1w2PmVHHwLvnqiUuRE6IiYzAuTos6uYJBQZWl0XYFZNEcuvqKD8dsqEQ8rYTL99670zLVw" alt="Maya" class="w-7 h-7 rounded-full object-cover border-2 border-surface">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcBNq2ULSU8I57SVGbyXce5r0CgkKKcQ0hVeRvIBpyxKLfBEun-PQBOo9AxlRoysO4sZXYEDSWDV6JwHa0l9yy37ObHSfkzzDaSJEIWIU8nkm6D0QKZVn4tc_ShELQk1UCO9TzgpYV5aJ3Z6QSxmjUMMPm3wWfbCIVsG9hIDDC5O9WJcMRgDz1y5ppEhvIxVxWYbpeMsFUCrzEJ29b17A1Y1QnqoZ2kCT8cm4SmhAswA7H" alt="Sam" class="w-7 h-7 rounded-full object-cover border-2 border-surface">
+            </div>
+            <button type="button" class="inline-flex items-center gap-1 text-ink hover:text-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">View Analytics</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </footer>
+        </article>
+      </section>
+
+      <!-- 2. Search Bar & Filter Button -->
+      <section aria-label="Search tasks" class="flex items-center gap-gutter-sm">
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="search" class="flex-1 relative flex items-center">
+          <span class="sr-only">Search habits, chores, errands</span>
+          <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-ink-2 absolute left-3 pointer-events-none">search</span>
+          <input id="taskSearchInput" type="search" placeholder="Search habits, chores, errands..." class="w-full min-h-[44px] pl-10 pr-3 py-2 rounded-md bg-surface text-ink placeholder:text-ink-2 border border-line text-body-md focus:border-primary focus:ring-1 focus:ring-primary">
+        </label>
+
+        <button type="button" class="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-md bg-surface text-ink border border-line hover:bg-surface-2 shrink-0 transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">All Categories</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-1.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft tabular-nums">2</span>
+        </button>
+      </section>
+
+      <!-- 3. Filter Chips -->
+      <section aria-label="Category filters" class="flex items-center gap-gutter-sm overflow-x-auto pb-1">
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" data-filter="All" aria-pressed="true" type="button" class="filter-chip inline-flex items-center justify-center px-4 py-1.5 min-h-[36px] rounded-full bg-primary-soft text-on-primary-soft border border-primary shrink-0 transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">All</span>
+        </button>
+        <button data-component-id="chip-filter-inactive" data-component-type="chip" data-component-variant="filter" data-filter="Habits" aria-pressed="false" type="button" class="filter-chip inline-flex items-center justify-center px-4 py-1.5 min-h-[36px] rounded-full bg-surface text-ink-2 border border-line shrink-0 hover:bg-surface-2 transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Habits</span>
+        </button>
+        <button data-component-id="chip-filter-inactive" data-component-type="chip" data-component-variant="filter" data-filter="Chores" aria-pressed="false" type="button" class="filter-chip inline-flex items-center justify-center px-4 py-1.5 min-h-[36px] rounded-full bg-surface text-ink-2 border border-line shrink-0 hover:bg-surface-2 transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Chores</span>
+        </button>
+        <button data-component-id="chip-filter-inactive" data-component-type="chip" data-component-variant="filter" data-filter="Errands" aria-pressed="false" type="button" class="filter-chip inline-flex items-center justify-center px-4 py-1.5 min-h-[36px] rounded-full bg-surface text-ink-2 border border-line shrink-0 hover:bg-surface-2 transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Errands</span>
+        </button>
+        <button data-component-id="chip-filter-inactive" data-component-type="chip" data-component-variant="filter" data-filter="Health" aria-pressed="false" type="button" class="filter-chip inline-flex items-center justify-center px-4 py-1.5 min-h-[36px] rounded-full bg-surface text-ink-2 border border-line shrink-0 hover:bg-surface-2 transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Health</span>
+        </button>
+      </section>
+
+      <!-- 4. Today RoutineSync Schedule List -->
+      <section aria-label="Today RoutineSync Schedule" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center gap-gutter-sm">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-ink">Today RoutineSync Schedule</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded-full bg-surface-2 border border-line text-ink tabular-nums">5</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink-2">Shared with Family and Friends</span>
+          </div>
+
+          <a href="#all-tasks" class="inline-flex items-center gap-0.5 text-ink hover:text-primary shrink-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md">See all</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+
+        <ul id="taskList" data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="bg-surface border border-line rounded-lg divide-y divide-line overflow-hidden">
+          <!-- Entry 1: Morning Blood Pressure Pill -->
+          <li class="task-row px-gutter-lg py-gutter-md flex items-start gap-gutter-md bg-primary-soft/30" data-category="Health">
+            <input type="checkbox" checked aria-label="Mark Morning Blood Pressure Pill complete" class="mt-0.5 w-5 h-5 rounded-sm border-line text-primary focus:ring-primary cursor-pointer">
+            <div class="flex-1 min-w-0 flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-ink">Morning Blood Pressure Pill</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-tertiary text-on-tertiary shrink-0">Health</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink-2 tabular-nums">Assigned by Family · 08:00 AM · Daily</span>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-success shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+          </li>
+
+          <!-- Entry 2: Book Flight Tickets to Mumbai -->
+          <li class="task-row px-gutter-lg py-gutter-md flex items-start gap-gutter-md" data-category="Errands">
+            <input type="checkbox" aria-label="Mark Book Flight Tickets to Mumbai complete" class="mt-0.5 w-5 h-5 rounded-sm border-line text-primary focus:ring-primary cursor-pointer">
+            <div class="flex-1 min-w-0 flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-ink">Book Flight Tickets to Mumbai</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft shrink-0">Errands</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink-2">Self (Private) · Due today · Trip prep</span>
+            </div>
+          </li>
+
+          <!-- Entry 3: Read 20 Pages of Atomic Habits -->
+          <li class="task-row px-gutter-lg py-gutter-md flex items-start gap-gutter-md bg-primary-soft/30" data-category="Habits">
+            <input type="checkbox" checked aria-label="Mark Read 20 Pages of Atomic Habits complete" class="mt-0.5 w-5 h-5 rounded-sm border-line text-primary focus:ring-primary cursor-pointer">
+            <div class="flex-1 min-w-0 flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-ink">Read 20 Pages of Atomic Habits</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-success text-on-success shrink-0">Habits</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink-2 tabular-nums">Daily habit tracker · 12-day streak</span>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-success shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+          </li>
+
+          <!-- Entry 4: Bike Wash and Chain Lube -->
+          <li class="task-row px-gutter-lg py-gutter-md flex items-start gap-gutter-md" data-category="Chores">
+            <input type="checkbox" aria-label="Mark Bike Wash and Chain Lube complete" class="mt-0.5 w-5 h-5 rounded-sm border-line text-primary focus:ring-primary cursor-pointer">
+            <div class="flex-1 min-w-0 flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-ink">Bike Wash and Chain Lube</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary shrink-0">Chores</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink-2 tabular-nums">Shared with Friends · Saturday 10:00 AM</span>
+            </div>
+          </li>
+
+          <!-- Entry 5: Dentist Checkup with Dr. Mehta -->
+          <li class="task-row px-gutter-lg py-gutter-md flex items-start gap-gutter-md" data-category="Health">
+            <input type="checkbox" aria-label="Mark Dentist Checkup with Dr. Mehta complete" class="mt-0.5 w-5 h-5 rounded-sm border-line text-primary focus:ring-primary cursor-pointer">
+            <div class="flex-1 min-w-0 flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-ink">Dentist Checkup with Dr. Mehta</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-tertiary text-on-tertiary shrink-0">Health</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink-2 tabular-nums">Family shared event · Monday 04:30 PM</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- Floating Action Button -->
+    <div class="fixed bottom-20 left-1/2 -translate-x-1/2 w-full max-w-[390px] px-page-margin pointer-events-none flex justify-end z-30">
+      <a href="../new-task/NewTask.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="pointer-events-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary shadow-md transition-opacity duration-state-change hover:opacity-90 active:scale-[0.98]">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Task</span>
+      </a>
+    </div>
+
+    <!-- Bottom Tab Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface border-t border-line px-page-margin py-2 z-20">
+      <ul class="flex items-center justify-around">
+        <li>
+          <a href="Dashboard.html" aria-current="page" class="inline-flex flex-col items-center justify-center gap-0.5 px-6 py-1.5 rounded-full bg-primary-soft text-on-primary-soft">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Dashboard</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    const chips = document.querySelectorAll('.filter-chip');
+    const rows = document.querySelectorAll('.task-row');
+    const searchInput = document.getElementById('taskSearchInput');
+    let activeCategory = 'All';
+
+    function applyFilters() {
+      const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      rows.forEach((row) => {
+        const cat = row.getAttribute('data-category');
+        const text = row.textContent.toLowerCase();
+        const matchesCat = activeCategory === 'All' || cat === activeCategory;
+        const matchesQuery = !q || text.includes(q);
+        row.classList.toggle('hidden', !(matchesCat && matchesQuery));
+      });
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeCategory = chip.getAttribute('data-filter') || 'All';
+        chips.forEach((c) => {
+          const isSelected = c === chip;
+          c.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          c.className = isSelected
+            ? 'filter-chip inline-flex items-center justify-center px-4 py-1.5 min-h-[36px] rounded-full bg-primary-soft text-on-primary-soft border border-primary shrink-0 transition-colors duration-state-change'
+            : 'filter-chip inline-flex items-center justify-center px-4 py-1.5 min-h-[36px] rounded-full bg-surface text-ink-2 border border-line shrink-0 hover:bg-surface-2 transition-colors duration-state-change';
+        });
+        applyFilters();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', applyFilters);
+    }
+  </script>
+
+
+</body></html>
