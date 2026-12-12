@@ -18,8 +18,8 @@ export function TaskDetailModal({
 }: TaskDetailModalProps) {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<TaskCategory>('Errands');
-  const [assignee, setAssignee] = useState('Alex');
-  const [scheduleType, setScheduleType] = useState<ScheduleType>('One-time');
+  const [assignee, setAssignee] = useState('');
+  const [scheduleType, setScheduleType] = useState<ScheduleType>('one_time');
   const [timing, setTiming] = useState('');
   const [isPrivate, setIsPrivate] = useState(false);
 
@@ -27,10 +27,10 @@ export function TaskDetailModal({
     if (task) {
       setTitle(task.title);
       setCategory(task.category);
-      setAssignee(task.assignee);
-      setScheduleType(task.scheduleType);
-      setTiming(task.timing);
-      setIsPrivate(task.isPrivate);
+      setAssignee(typeof task.assignee === 'string' ? task.assignee : '');
+      setScheduleType(task.scheduleType ?? 'one_time');
+      setTiming(task.timing ?? '');
+      setIsPrivate(task.isPrivate ?? false);
     }
   }, [task]);
 
@@ -42,25 +42,28 @@ export function TaskDetailModal({
     if (!cleanTitle) return;
 
     const timingLabel = timing.trim() || 'Today';
+    const isPriv = isPrivate;
+    const assigneeLabel = assignee || 'Shared Household';
     const subtitleParts = [
-      isPrivate
+      isPriv
         ? 'Self (Private)'
-        : assignee === 'Shared Household'
+        : assigneeLabel === 'Shared Household'
         ? 'Family shared event'
-        : `Assigned to ${assignee}`,
+        : `Assigned to ${assigneeLabel}`,
       timingLabel,
     ];
-    if (scheduleType !== 'One-time') {
+    if (scheduleType !== 'one_time') {
       subtitleParts.push(scheduleType);
     }
 
     onSave(task.id, {
       title: cleanTitle,
       category,
-      assignee,
+      assignee: assigneeLabel === 'Shared Household' ? { type: 'household' as const } : { type: 'member' as const, memberId: assignee },
       scheduleType,
       timing: timingLabel,
-      isPrivate,
+      isPrivate: isPriv,
+      visibility: isPriv ? 'private' : 'shared',
       subtitle: subtitleParts.join(' · '),
     });
     onClose();
@@ -122,9 +125,9 @@ export function TaskDetailModal({
                 onChange={(e) => setScheduleType(e.target.value as ScheduleType)}
                 className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-surface-2 text-ink border border-line text-[14px] focus:outline-none focus:border-primary"
               >
-                <option value="One-time">One-time</option>
-                <option value="Recurring">Recurring</option>
-                <option value="Biweekly">Biweekly</option>
+                <option value="one_time">One-time</option>
+                <option value="recurring">Recurring</option>
+                <option value="biweekly">Biweekly</option>
               </select>
             </label>
           </div>
@@ -138,11 +141,11 @@ export function TaskDetailModal({
                 className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-surface-2 text-ink border border-line text-[14px] focus:outline-none focus:border-primary"
               >
                 {members.map((m) => (
-                  <option key={m.id} value={m.name}>
+                  <option key={m.id} value={m.id}>
                     {m.relation === 'Owner' ? m.name : `${m.name} (${m.relation})`}
                   </option>
                 ))}
-                <option value="Shared Household">Shared Household</option>
+                <option value="household">Shared Household</option>
               </select>
             </label>
 

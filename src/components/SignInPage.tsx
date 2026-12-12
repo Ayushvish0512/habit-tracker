@@ -5,11 +5,12 @@ import { ResilientImage } from './ResilientImage';
 const LAST_EMAIL_KEY = 'routinesync_last_email';
 
 interface SignInPageProps {
-  onSignIn: (email: string) => void;
+  onSignIn: (email: string, password: string) => void;
+  onDemoSignIn: (email: string) => void;
   members: Array<{ id: string; name: string; email?: string; avatarUrl?: string; relation: string }>;
 }
 
-export function SignInPage({ onSignIn, members }: SignInPageProps) {
+export function SignInPage({ onSignIn, onDemoSignIn, members }: SignInPageProps) {
   const [email, setEmail] = useState(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem(LAST_EMAIL_KEY) || 'alex@routinesync.app';
@@ -40,14 +41,14 @@ export function SignInPage({ onSignIn, members }: SignInPageProps) {
       return;
     }
 
-    onSignIn(email);
+    onSignIn(email, password);
   };
 
   const handleDemoSignIn = (memberEmail: string) => {
     setEmail(memberEmail);
     setPassword('demo');
     setError('');
-    onSignIn(memberEmail);
+    onDemoSignIn(memberEmail);
   };
 
   const handleForgotPassword = () => {

@@ -12,19 +12,18 @@ import { NotificationsModal } from './components/NotificationsModal';
 import { NotFoundPage } from './components/NotFoundPage';
 import { TaskDetailModal } from './components/TaskDetailModal';
 import { TasksView } from './components/TasksView';
-import { NewTaskInput, useRoutineStore } from './hooks/useRoutineStore';
-import { AppScreen, RoutineTask } from './types';
+import { ServerWakeup } from './components/ServerWakeup';
+import { useRoutineStore } from './hooks/useRoutineStore';
+import { AppScreen, RoutineTask, MemberRelation } from './types';
 
-// ProtectedRoute - redirects to signin if not authenticated
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user } = useRoutineStore();
-  return user.signedIn ? <>{children}</> : <Navigate to="/signin" replace />;
-// PublicRoute - redirects to dashboard if already authenticated
+  const { signedIn } = useRoutineStore();
+  return signedIn ? <>{children}</> : <Navigate to="/signin" replace />;
 }
 
 function PublicRoute({ children }: { children: React.ReactNode }) {
-  const { user } = useRoutineStore();
-  return !user.signedIn ? <>{children}</> : <Navigate to="/dashboard" replace />;
+  const { signedIn } = useRoutineStore();
+  return !signedIn ? <>{children}</> : <Navigate to="/dashboard" replace />;
 }
 
 function DashboardLayout({
@@ -54,12 +53,42 @@ function DashboardLayout({
   updateSettings,
   markNotificationRead,
   markAllNotificationsRead,
-  signIn,
   signOut,
   handleCreateTask,
   handleSignOut,
   handleInviteMember,
-}: AppLayoutProps) {
+}: {
+  activeScreen: AppScreen;
+  setActiveScreen: (screen: AppScreen) => void;
+  siderOpen: boolean;
+  setSiderOpen: (open: boolean) => void;
+  notificationsOpen: boolean;
+  setNotificationsOpen: (open: boolean) => void;
+  selectedTask: RoutineTask | null;
+  setSelectedTask: (task: RoutineTask | null) => void;
+  toast: string | null;
+  setToast: (toast: string | null) => void;
+  handleNavigate: (screen: AppScreen) => void;
+  unreadCount: number;
+  user: any;
+  members: any[];
+  tasks: any[];
+  settings: any;
+  notifications: any[];
+  toggleTask: (id: string) => void;
+  addTask: (input: any) => any;
+  updateTask: (id: string, updates: any) => void;
+  deleteTask: (id: string) => void;
+  inviteMember: (name: string, relation: MemberRelation, email?: string) => any;
+  removeMember: (id: string) => void;
+  updateSettings: (settings: any) => void;
+  markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: () => void;
+  signOut: () => void;
+  handleCreateTask: (input: any) => void;
+  handleSignOut: () => void;
+  handleInviteMember: (name: string, relation: string, email?: string) => void;
+}) {
   return (
     <>
       <AppShell
@@ -172,40 +201,6 @@ function DashboardLayout({
   );
 }
 
-interface AppLayoutProps {
-  activeScreen: AppScreen;
-  setActiveScreen: (screen: AppScreen) => void;
-  siderOpen: boolean;
-  setSiderOpen: (open: boolean) => void;
-  notificationsOpen: boolean;
-  setNotificationsOpen: (open: boolean) => void;
-  selectedTask: RoutineTask | null;
-  setSelectedTask: (task: RoutineTask | null) => void;
-  toast: string | null;
-  setToast: (toast: string | null) => void;
-  handleNavigate: (screen: AppScreen) => void;
-  unreadCount: number;
-  user: any;
-  members: any[];
-  tasks: any[];
-  settings: any;
-  notifications: any[];
-  toggleTask: (id: string) => void;
-  addTask: (input: NewTaskInput) => any;
-  updateTask: (id: string, updates: any) => void;
-  deleteTask: (id: string) => void;
-  inviteMember: (name: string, relation: 'Family' | 'Friend') => any;
-  removeMember: (id: string) => void;
-  updateSettings: (settings: any) => void;
-  markNotificationRead: (id: string) => void;
-  markAllNotificationsRead: () => void;
-  signIn: (email: string) => void;
-  signOut: () => void;
-  handleCreateTask: (input: NewTaskInput) => void;
-  handleSignOut: () => void;
-  handleInviteMember: (name: string, relation: 'Family' | 'Friend') => void;
-}
-
 function AppRoutes() {
   const {
     user,
@@ -223,6 +218,7 @@ function AppRoutes() {
     markNotificationRead,
     markAllNotificationsRead,
     signIn,
+    demoSignIn,
     signOut,
   } = useRoutineStore();
 
@@ -252,11 +248,11 @@ function AppRoutes() {
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  const handleCreateTask = (input: NewTaskInput) => {
-    const created = addTask(input);
+  const handleCreateTask = async (input: any) => {
+    const created = await addTask(input);
     if (created) {
       setToast(
-        created.isPrivate
+        created.visibility === 'private'
           ? 'Private task saved to your schedule'
           : 'Task saved & shared with Family'
       );
@@ -264,21 +260,20 @@ function AppRoutes() {
     }
   };
 
-  const handleSignOut = () => {
-    signOut();
+  const handleSignOut = async () => {
+    await signOut();
     navigate('/signin', { replace: true });
   };
 
-  const handleInviteMember = (name: string, relation: 'Family' | 'Friend') => {
-    const added = inviteMember(name, relation);
+  const handleInviteMember = async (name: string, relation: string, email?: string) => {
+    const added = await inviteMember(name, relation as any, email);
     if (added) {
-      setToast(`${added.name} (${added.relation}) added to Shared Profile`);
+      setToast(`${added.displayName || added.name} (${added.relation}) added to Shared Profile`);
     }
   };
 
   return (
     <Routes>
-      {/* Public routes - only accessible when not signed in */}
       <Route
         path="/"
         element={
@@ -292,8 +287,12 @@ function AppRoutes() {
         element={
           <PublicRoute>
             <SignInPage
-              onSignIn={(email) => {
-                signIn(email);
+              onSignIn={async (email: string) => {
+                await signIn(email, 'password');
+                navigate('/dashboard', { replace: true });
+              }}
+              onDemoSignIn={async (email: string) => {
+                await demoSignIn(email);
                 navigate('/dashboard', { replace: true });
               }}
               members={members}
@@ -302,7 +301,6 @@ function AppRoutes() {
         }
       />
 
-      {/* Protected routes - only accessible when signed in */}
       <Route
         path="/dashboard"
         element={
@@ -334,7 +332,6 @@ function AppRoutes() {
               updateSettings={updateSettings}
               markNotificationRead={markNotificationRead}
               markAllNotificationsRead={markAllNotificationsRead}
-              signIn={signIn}
               signOut={signOut}
               handleCreateTask={handleCreateTask}
               handleSignOut={handleSignOut}
@@ -374,7 +371,6 @@ function AppRoutes() {
               updateSettings={updateSettings}
               markNotificationRead={markNotificationRead}
               markAllNotificationsRead={markAllNotificationsRead}
-              signIn={signIn}
               signOut={signOut}
               handleCreateTask={handleCreateTask}
               handleSignOut={handleSignOut}
@@ -414,7 +410,6 @@ function AppRoutes() {
               updateSettings={updateSettings}
               markNotificationRead={markNotificationRead}
               markAllNotificationsRead={markAllNotificationsRead}
-              signIn={signIn}
               signOut={signOut}
               handleCreateTask={handleCreateTask}
               handleSignOut={handleSignOut}
@@ -454,7 +449,6 @@ function AppRoutes() {
               updateSettings={updateSettings}
               markNotificationRead={markNotificationRead}
               markAllNotificationsRead={markAllNotificationsRead}
-              signIn={signIn}
               signOut={signOut}
               handleCreateTask={handleCreateTask}
               handleSignOut={handleSignOut}
@@ -494,7 +488,6 @@ function AppRoutes() {
               updateSettings={updateSettings}
               markNotificationRead={markNotificationRead}
               markAllNotificationsRead={markAllNotificationsRead}
-              signIn={signIn}
               signOut={signOut}
               handleCreateTask={handleCreateTask}
               handleSignOut={handleSignOut}
@@ -503,6 +496,7 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+      <Route path="/wakeup" element={<ServerWakeup />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

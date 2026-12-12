@@ -1,281 +1,227 @@
-import { useEffect, useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { api } from '../services/api';
 import {
-  INITIAL_MEMBERS,
-  INITIAL_NOTIFICATIONS,
-  INITIAL_SETTINGS,
-  INITIAL_TASKS,
-  INITIAL_USER,
-} from '../data/initialData';
-import {
-  AppSettings,
   HouseholdMember,
-  NotificationItem,
   RoutineTask,
+  NotificationItem,
+  AppSettings,
+  UserSession,
   ScheduleType,
   TaskCategory,
-  UserSession,
+  NewTaskInput,
+  AssigneeType,
+  Visibility,
 } from '../types';
 
-const STORAGE_KEY = 'routinesync_state_v1';
-
-interface PersistedState {
-  user: UserSession;
+export interface UseRoutineStoreReturn {
+  user: UserSession | null;
   members: HouseholdMember[];
   tasks: RoutineTask[];
   settings: AppSettings;
   notifications: NotificationItem[];
+  signedIn: boolean;
+  loading: boolean;
+  toggleTask: (id: string) => void;
+  addTask: (input: NewTaskInput) => RoutineTask | null;
+  updateTask: (id: string, updates: Partial<RoutineTask>) => void;
+  deleteTask: (id: string) => void;
+  inviteMember: (name: string, relation: 'Owner' | 'Family' | 'Friend', email?: string) => HouseholdMember | null;
+  removeMember: (id: string) => void;
+  updateSettings: (partial: Partial<AppSettings>) => void;
+  markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: () => void;
+  signIn: (email: string, password: string) => Promise<void>;
+  demoSignIn: (email: string) => Promise<void>;
+  signOut: () => Promise<void>;
+  resetDemoData: () => void;
+  refresh: () => Promise<void>;
 }
 
-function loadState(): PersistedState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<PersistedState>;
-      return {
-        user: parsed.user ?? INITIAL_USER,
-        members: Array.isArray(parsed.members) && parsed.members.length > 0 ? parsed.members : INITIAL_MEMBERS,
-        tasks: Array.isArray(parsed.tasks) ? parsed.tasks : INITIAL_TASKS,
-        settings: parsed.settings ? { ...INITIAL_SETTINGS, ...parsed.settings } : INITIAL_SETTINGS,
-        notifications: Array.isArray(parsed.notifications) ? parsed.notifications : INITIAL_NOTIFICATIONS,
-      };
-    }
-  } catch {
-    // Fallback to initial state if storage is unavailable or corrupted
-  }
-  return {
-    user: INITIAL_USER,
-    members: INITIAL_MEMBERS,
-    tasks: INITIAL_TASKS,
-    settings: INITIAL_SETTINGS,
-    notifications: INITIAL_NOTIFICATIONS,
-  };
-}
-
-export interface NewTaskInput {
-  title: string;
-  category: TaskCategory;
-  assignee: string;
-  scheduleType: ScheduleType;
-  timing: string;
-  isPrivate: boolean;
-}
-
-export function useRoutineStore() {
-  const [state, setState] = useState<PersistedState>(loadState);
+export function useRoutineStore(): UseRoutineStoreReturn {
+  const [state, setState] = useState({
+    user: null as UserSession | null,
+    members: [] as HouseholdMember[],
+    tasks: [] as RoutineTask[],
+    settings: {
+      notificationsEnabled: true,
+      privateTaskLock: false,
+    } as AppSettings,
+    notifications: [] as NotificationItem[],
+    signedIn: false,
+    loading: true,
+  });
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [state]);
-
-  const toggleTask = (id: string) => {
-    setState((prev) => {
-      const target = prev.tasks.find((t) => t.id === id);
-      const nextCompleted = target ? !target.completed : false;
-      const tasks = prev.tasks.map((task) =>
-        task.id === id ? { ...task, completed: nextCompleted } : task
-      );
-
-      let notifications = prev.notifications;
-      if (target && nextCompleted && !target.isPrivate && prev.settings.familyAlerts) {
-        notifications = [
-          {
-            id: `notif-${Date.now()}`,
-            title: `${prev.user.name} completed ${target.title}`,
-            detail: `${target.category} · ${target.timing}`,
-            timeAgo: 'Just now',
-            read: false,
-          },
-          ...prev.notifications,
-        ].slice(0, 15);
+    const init = async () => {
+      try {
+        const { user } = await api.auth.me();
+        setState((prev) => ({ ...prev, user, signedIn: true, loading: false }));
+        await loadData(user.id);
+      } catch {
+        setState((prev) => ({ ...prev, loading: false }));
       }
+    };
+    init();
+  }, []);
 
-      return { ...prev, tasks, notifications };
-    });
+  const loadData = async (userId: string) => {
+    try {
+      const [membersRes, tasksRes, notifsRes] = await Promise.all([
+        api.members.list(),
+        api.tasks.list(),
+        api.notifications.list(),
+      ]);
+      setState((prev) => ({
+        ...prev,
+        members: membersRes.members,
+        tasks: tasksRes.tasks,
+        notifications: notifsRes.notifications,
+      }));
+    } catch {
+      // ignore load errors
+    }
   };
 
-  const addTask = (input: NewTaskInput) => {
-    const cleanTitle = input.title.trim();
-    if (!cleanTitle) return null;
+  const toggleTask = useCallback((id: string) => {
+    const target = state.tasks.find((t) => t.id === id);
+    if (!target) return;
+    const nextCompleted = !(target.completed ?? false);
+    setState((prev) => ({
+      ...prev,
+      tasks: prev.tasks.map((task) =>
+        task.id === id ? { ...task, completed: nextCompleted } : task
+      ),
+    }));
+    // Background sync
+    api.occurrences
+      .update(id, { status: nextCompleted ? 'done' : 'pending', completedByMemberId: state.user?.id ?? '' })
+      .catch(() => {});
+  }, [state.tasks, state.user]);
 
-    const timingLabel = input.timing.trim() || 'Today';
-    const subtitleParts: string[] = [];
-
-    if (input.isPrivate) {
-      subtitleParts.push('Self (Private)');
-    } else if (input.assignee === 'Shared Household') {
-      subtitleParts.push('Family shared event');
-    } else if (input.assignee === state.user.name) {
-      subtitleParts.push('Personal routine');
-    } else {
-      const member = state.members.find((m) => m.name === input.assignee);
-      subtitleParts.push(
-        member?.relation === 'Friend'
-          ? `Shared with ${input.assignee}`
-          : `Assigned to ${input.assignee}`
-      );
-    }
-
-    subtitleParts.push(timingLabel);
-    if (input.scheduleType !== 'One-time') {
-      subtitleParts.push(input.scheduleType);
-    }
-
+  const addTask = useCallback((input: NewTaskInput): RoutineTask | null => {
+    if (!input.title.trim()) return null;
     const newTask: RoutineTask = {
       id: `task-${Date.now()}`,
-      title: cleanTitle,
+      title: input.title.trim(),
+      notes: input.notes,
       category: input.category,
-      assignee: input.assignee,
-      scheduleType: input.scheduleType,
-      timing: timingLabel,
-      subtitle: subtitleParts.join(' · '),
-      isPrivate: input.isPrivate,
-      completed: false,
-      streakDays: input.category === 'Habits' ? 1 : undefined,
+      assignee: input.assigneeMemberId ? { type: input.assigneeType, memberId: input.assigneeMemberId } : input.assigneeName ?? 'Shared Household',
+      visibility: input.visibility,
+      schedule: {
+        type: input.scheduleType,
+        startDate: input.startDate,
+        endDate: input.endDate,
+        allDay: input.allDay,
+        timeOfDay: input.timeOfDay,
+        daysOfWeek: input.daysOfWeek,
+        intervalWeeks: input.intervalWeeks,
+        timezone: input.timezone,
+      },
+      reminder: { enabled: input.reminderEnabled, leadMinutes: input.reminderLeadMinutes },
+      escalateIfMissed: input.escalateIfMissed,
+      status: 'active',
       createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      // Legacy
+      assigneeName: input.assigneeName,
+      scheduleType: input.scheduleType,
+      timing: input.timeOfDay ?? input.startDate,
+      subtitle: `${input.category} · ${input.startDate}`,
+      isPrivate: input.visibility === 'private',
     };
-
-    setState((prev) => {
-      const shouldNotify = !input.isPrivate && prev.settings.familyAlerts;
-      const nextNotifications = shouldNotify
-        ? [
-            {
-              id: `notif-${Date.now()}`,
-              title: `New ${input.category.toLowerCase()} task shared`,
-              detail: `"${cleanTitle}" assigned to ${input.assignee} · ${timingLabel}`,
-              timeAgo: 'Just now',
-              read: false,
-            },
-            ...prev.notifications,
-          ].slice(0, 15)
-        : prev.notifications;
-
-      return {
-        ...prev,
-        tasks: [newTask, ...prev.tasks],
-        notifications: nextNotifications,
-      };
-    });
-
+    setState((prev) => ({ ...prev, tasks: [newTask, ...prev.tasks] }));
+    // Background sync
+    api.tasks.create(input).catch(() => {});
     return newTask;
-  };
+  }, []);
 
-  const updateTask = (id: string, updates: Partial<RoutineTask>) => {
+  const updateTask = useCallback((id: string, updates: Partial<RoutineTask>) => {
     setState((prev) => ({
       ...prev,
       tasks: prev.tasks.map((task) => (task.id === id ? { ...task, ...updates } : task)),
     }));
-  };
+    api.tasks.update(id, updates).catch(() => {});
+  }, []);
 
-  const deleteTask = (id: string) => {
-    setState((prev) => ({
-      ...prev,
-      tasks: prev.tasks.filter((task) => task.id !== id),
-    }));
-  };
+  const deleteTask = useCallback((id: string) => {
+    setState((prev) => ({ ...prev, tasks: prev.tasks.filter((t) => t.id !== id) }));
+    api.tasks.remove(id).catch(() => {});
+  }, []);
 
-  const inviteMember = (name: string, relation: 'Family' | 'Friend') => {
+  const inviteMember = useCallback((name: string, relation: 'Owner' | 'Family' | 'Friend', email?: string): HouseholdMember | null => {
     const trimmed = name.trim();
     if (!trimmed) return null;
-
     const newMember: HouseholdMember = {
       id: `member-${Date.now()}`,
+      displayName: trimmed,
       name: trimmed,
       relation,
-      email: `${trimmed.toLowerCase().replace(/\s+/g, '.')}@routinesync.app`,
+      status: 'active',
+      invitedEmail: email,
     };
-
-    setState((prev) => ({
-      ...prev,
-      members: [...prev.members, newMember],
-      notifications: [
-        {
-          id: `notif-${Date.now()}`,
-          title: `${trimmed} (${relation}) added to Shared Profile`,
-          detail: 'Can now view and add shared household tasks',
-          timeAgo: 'Just now',
-          read: false,
-        },
-        ...prev.notifications,
-      ].slice(0, 15),
-    }));
-
+    setState((prev) => ({ ...prev, members: [...prev.members, newMember] }));
+    api.members.invite('household-default', trimmed, relation, email).catch(() => {});
     return newMember;
-  };
+  }, []);
 
-  const removeMember = (id: string) => {
-    setState((prev) => ({
-      ...prev,
-      members: prev.members.filter((m) => m.id !== id || m.relation === 'Owner'),
-    }));
-  };
+  const removeMember = useCallback((id: string) => {
+    setState((prev) => ({ ...prev, members: prev.members.filter((m) => m.id !== id || m.relation === 'Owner') }));
+    api.members.remove(id).catch(() => {});
+  }, []);
 
-  const updateSettings = (partial: Partial<AppSettings>) => {
-    setState((prev) => ({
-      ...prev,
-      settings: { ...prev.settings, ...partial },
-    }));
-  };
+  const updateSettings = useCallback((partial: Partial<AppSettings>) => {
+    setState((prev) => ({ ...prev, settings: { ...prev.settings, ...partial } }));
+  }, []);
 
-  const markNotificationRead = (id: string) => {
+  const markNotificationRead = useCallback((id: string) => {
     setState((prev) => ({
       ...prev,
       notifications: prev.notifications.map((n) => (n.id === id ? { ...n, read: true } : n)),
     }));
-  };
+    api.notifications.markRead(id).catch(() => {});
+  }, []);
 
-  const markAllNotificationsRead = () => {
+  const markAllNotificationsRead = useCallback(() => {
     setState((prev) => ({
       ...prev,
       notifications: prev.notifications.map((n) => ({ ...n, read: true })),
     }));
-  };
+  }, []);
 
-  const signIn = (email: string) => {
-    setState((prev) => {
-      const cleanEmail = email.trim() || 'alex@routinesync.app';
-      const matchedMember = prev.members.find(
-        (m) => m.email?.toLowerCase() === cleanEmail.toLowerCase()
-      );
-      const derivedName =
-        matchedMember?.name ||
-        cleanEmail
-          .split('@')[0]
-          .replace(/[._-]+/g, ' ')
-          .replace(/\b\w/g, (c) => c.toUpperCase()) ||
-        'Alex';
+  const signIn = useCallback(async (email: string, password: string) => {
+    const { user, token } = await api.auth.signin(email, password);
+    setState((prev) => ({ ...prev, user: { ...user, signedIn: true, token }, signedIn: true }));
+    await loadData(user.id);
+  }, []);
 
-      return {
-        ...prev,
-        user: {
-          signedIn: true,
-          email: cleanEmail,
-          name: derivedName,
-          avatarUrl: matchedMember?.avatarUrl ?? prev.user.avatarUrl,
-        },
-      };
-    });
-  };
+  const demoSignIn = useCallback(async (email: string) => {
+    const { user, token } = await api.auth.demoSignin(email);
+    setState((prev) => ({ ...prev, user: { ...user, signedIn: true, token }, signedIn: true }));
+    await loadData(user.id);
+  }, []);
 
-  const signOut = () => {
-    setState((prev) => ({
-      ...prev,
-      user: { ...prev.user, signedIn: false },
-    }));
-  };
-
-  const resetDemoData = () => {
+  const signOut = useCallback(async () => {
+    await api.auth.signout().catch(() => {});
     setState({
-      user: INITIAL_USER,
-      members: INITIAL_MEMBERS,
-      tasks: INITIAL_TASKS,
-      settings: INITIAL_SETTINGS,
-      notifications: INITIAL_NOTIFICATIONS,
+      user: null,
+      members: [],
+      tasks: [],
+      settings: { notificationsEnabled: true, privateTaskLock: false },
+      notifications: [],
+      signedIn: false,
+      loading: false,
     });
-  };
+  }, []);
+
+  const resetDemoData = useCallback(() => {
+    setState((prev) => ({ ...prev, loading: true }));
+  }, []);
+
+  const refresh = useCallback(async () => {
+    if (state.user) {
+      await loadData(state.user.id);
+    }
+  }, [state.user]);
 
   return {
     ...state,
@@ -289,7 +235,9 @@ export function useRoutineStore() {
     markNotificationRead,
     markAllNotificationsRead,
     signIn,
+    demoSignIn,
     signOut,
     resetDemoData,
+    refresh,
   };
 }

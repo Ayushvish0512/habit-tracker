@@ -18,7 +18,7 @@ export function HabitsView({ tasks, members, onToggleTask, onNavigate }: HabitsV
   const overallRate = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   const habitAndRecurring = tasks.filter(
-    (t) => t.category === 'Habits' || t.scheduleType === 'Recurring'
+    (t) => t.category === 'Habits' || t.scheduleType === 'recurring'
   );
 
   const weeklyData = WEEKLY_HABIT_HISTORY.map((entry, idx) =>

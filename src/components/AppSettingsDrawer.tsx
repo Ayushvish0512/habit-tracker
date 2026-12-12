@@ -25,7 +25,8 @@ export function AppSettingsDrawer({
   if (!open) return null;
 
   const cycleQuietHours = () => {
-    const idx = QUIET_HOUR_PRESETS.indexOf(settings.quietHours);
+    const current = settings.quietHours ?? '22:00 – 07:00';
+    const idx = QUIET_HOUR_PRESETS.indexOf(current);
     const next = QUIET_HOUR_PRESETS[(idx + 1) % QUIET_HOUR_PRESETS.length];
     onUpdateSettings({ quietHours: next });
   };
@@ -84,7 +85,7 @@ export function AppSettingsDrawer({
                 </span>
                 <input
                   type="checkbox"
-                  checked={settings.taskReminders}
+                  checked={settings.taskReminders ?? true}
                   onChange={(e) => onUpdateSettings({ taskReminders: e.target.checked })}
                   className="w-4 h-4 rounded-sm border-line text-primary accent-primary focus:ring-primary cursor-pointer"
                 />
@@ -95,7 +96,7 @@ export function AppSettingsDrawer({
                 </span>
                 <input
                   type="checkbox"
-                  checked={settings.familyAlerts}
+                  checked={settings.familyAlerts ?? true}
                   onChange={(e) => onUpdateSettings({ familyAlerts: e.target.checked })}
                   className="w-4 h-4 rounded-sm border-line text-primary accent-primary focus:ring-primary cursor-pointer"
                 />
@@ -107,7 +108,7 @@ export function AppSettingsDrawer({
               >
                 <span className="font-body text-[14px] leading-5 text-ink">Quiet Hours</span>
                 <span className="font-label text-[12px] leading-4 font-medium text-ink-2 tabular-nums">
-                  {settings.quietHours}
+                  {settings.quietHours ?? '22:00 – 07:00'}
                 </span>
               </button>
             </div>
@@ -128,7 +129,7 @@ export function AppSettingsDrawer({
                 </div>
                 <input
                   type="checkbox"
-                  checked={settings.cameraAccess}
+                  checked={settings.cameraAccess ?? false}
                   onChange={(e) => onUpdateSettings({ cameraAccess: e.target.checked })}
                   className="w-4 h-4 rounded-sm border-line text-primary accent-primary focus:ring-primary cursor-pointer"
                 />
@@ -144,7 +145,7 @@ export function AppSettingsDrawer({
                 </div>
                 <input
                   type="checkbox"
-                  checked={settings.microphoneAccess}
+                  checked={settings.microphoneAccess ?? false}
                   onChange={(e) => onUpdateSettings({ microphoneAccess: e.target.checked })}
                   className="w-4 h-4 rounded-sm border-line text-primary accent-primary focus:ring-primary cursor-pointer"
                 />
@@ -173,7 +174,7 @@ export function AppSettingsDrawer({
                 </span>
                 <input
                   type="checkbox"
-                  checked={settings.biweeklySync}
+                  checked={settings.biweeklySync ?? true}
                   onChange={(e) => onUpdateSettings({ biweeklySync: e.target.checked })}
                   className="w-4 h-4 rounded-sm border-line text-primary accent-primary focus:ring-primary cursor-pointer"
                 />

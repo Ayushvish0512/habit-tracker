@@ -50,9 +50,9 @@ export function DashboardView({
       const matchesQuery =
         !q ||
         task.title.toLowerCase().includes(q) ||
-        task.subtitle.toLowerCase().includes(q) ||
+        (task.subtitle ?? '').toLowerCase().includes(q) ||
         task.category.toLowerCase().includes(q) ||
-        task.assignee.toLowerCase().includes(q);
+        (typeof task.assignee === 'string' ? task.assignee : '').toLowerCase().includes(q);
       return matchesCat && matchesVis && matchesQuery;
     });
   }, [tasks, searchQuery, activeCategory, visibilityFilter]);
