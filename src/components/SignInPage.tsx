@@ -22,6 +22,9 @@ function authErrorMessage(err: unknown, fallback: string): string {
   if (raw.includes('Failed to fetch') || raw.includes('NetworkError')) {
     return 'Could not reach the server. If it is waking up, try again in a moment.';
   }
+  if (raw.includes('502') || raw.includes('503') || raw.includes('Bad Gateway') || raw.includes('<html')) {
+    return 'The server is waking up (free tier). Wait a few seconds and try again.';
+  }
   return fallback;
 }
 

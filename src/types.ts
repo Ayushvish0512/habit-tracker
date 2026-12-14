@@ -24,6 +24,7 @@ export interface HouseholdMember {
   relation: MemberRelation;
   role?: MemberRole;
   status?: MemberStatus;
+  linked?: boolean;
   invitedEmail?: string;
   invitedPhone?: string;
   avatarUrl?: string;

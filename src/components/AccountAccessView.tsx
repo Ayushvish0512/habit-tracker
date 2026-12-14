@@ -7,7 +7,7 @@ interface AccountAccessViewProps {
   user: UserSession;
   members: HouseholdMember[];
   onSignOut: () => void;
-  onInviteMember: (name: string, relation: 'Family' | 'Friend') => void;
+  onInviteMember: (name: string, relation: 'Family' | 'Friend', email: string) => void;
   onRemoveMember: (id: string) => void;
   onBackToDashboard: () => void;
 }
@@ -22,15 +22,19 @@ export function AccountAccessView({
 }: AccountAccessViewProps) {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteName, setInviteName] = useState('');
+  const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRelation, setInviteRelation] = useState<'Family' | 'Friend'>('Family');
 
+  const isLinkedMember = (m: HouseholdMember) => m.linked ?? (m.status === 'active' && !!m.userId);
   const sharedMembers = members.filter((m) => m.relation !== 'Owner');
+  const linkedMembers = members.filter(isLinkedMember);
 
   const handleInviteSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inviteName.trim()) return;
-    onInviteMember(inviteName, inviteRelation);
+    if (!inviteName.trim() || !inviteEmail.trim()) return;
+    onInviteMember(inviteName, inviteRelation, inviteEmail.trim());
     setInviteName('');
+    setInviteEmail('');
     setInviteOpen(false);
   };
 
@@ -144,10 +148,20 @@ export function AccountAccessView({
                 {sharedMembers.map((member) => (
                   <span
                     key={member.id}
+                    title={member.email || member.invitedEmail || member.name}
                     className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full bg-surface-2 text-ink border border-line"
                   >
                     <span className="font-label text-[12px] leading-4 font-semibold">
                       {member.name} ({member.relation})
+                    </span>
+                    <span
+                      className={`font-label text-[10px] leading-4 px-1.5 py-0.5 rounded-full ${
+                        isLinkedMember(member)
+                          ? 'bg-primary-soft text-on-primary-soft'
+                          : 'text-ink-2 border border-line'
+                      }`}
+                    >
+                      {isLinkedMember(member) ? 'Linked' : 'Pending invite'}
                     </span>
                     <button
                       type="button"
@@ -198,6 +212,18 @@ export function AccountAccessView({
                       <option value="Friend">Friend</option>
                     </select>
                   </div>
+                  <input
+                    type="email"
+                    value={inviteEmail}
+                    onChange={(e) => setInviteEmail(e.target.value)}
+                    placeholder="Their RoutineSync account email"
+                    required
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-surface text-ink border border-line text-[13px] focus:outline-none focus:border-primary"
+                  />
+                  <p className="font-label text-[11px] leading-4 text-ink-2">
+                    Links instantly as a household member if that email already has an account. Otherwise it stays
+                    “Pending invite” until they sign up with that email.
+                  </p>
                   <div className="flex items-center justify-end gap-2">
                     <button
                       type="button"
@@ -239,11 +265,11 @@ export function AccountAccessView({
               <h2 className="font-title text-[15px] font-semibold text-ink">
                 Switch Household Profile
               </h2>
-              <span className="font-label text-[12px] text-ink-2">Instant demo switch</span>
+              <span className="font-label text-[12px] text-ink-2">Linked accounts only</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {members.map((member) => {
-                const isCurrent = user.name === member.name;
+              {linkedMembers.map((member) => {
+                const isCurrent = member.email ? member.email === user.email : user.name === member.name;
                 return (
                   <button
                     key={member.id}
@@ -270,7 +296,10 @@ export function AccountAccessView({
                       <div className="font-label text-[13px] font-semibold truncate">
                         {member.name}
                       </div>
-                      <div className="font-label text-[11px] text-ink-2">{member.relation}</div>
+                      <div className="font-label text-[11px] text-ink-2 truncate">{member.relation}</div>
+                      {member.email && (
+                        <div className="font-label text-[11px] text-ink-2 truncate">{member.email}</div>
+                      )}
                     </div>
                     {isCurrent && (
                       <span className="ml-auto font-label text-[11px] text-primary font-medium">Current</span>

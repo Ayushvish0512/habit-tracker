@@ -152,18 +152,36 @@ export function useRoutineStore(): UseRoutineStoreReturn {
   const inviteMember = useCallback((name: string, relation: 'Owner' | 'Family' | 'Friend', email?: string): HouseholdMember | null => {
     const trimmed = name.trim();
     if (!trimmed) return null;
+    const ownMember =
+      state.members.find((m) => m.email && state.user && m.email === state.user.email) ||
+      state.members.find((m) => m.householdId);
+    const householdId = ownMember?.householdId || '';
+    const tempId = `member-${Date.now()}`;
     const newMember: HouseholdMember = {
-      id: `member-${Date.now()}`,
+      id: tempId,
+      householdId: householdId || undefined,
       displayName: trimmed,
       name: trimmed,
       relation,
-      status: 'active',
+      status: 'invited',
+      linked: false,
+      email,
       invitedEmail: email,
     };
     setState((prev) => ({ ...prev, members: [...prev.members, newMember] }));
-    api.members.invite('household-default', trimmed, relation, email).catch(() => {});
+    api.members
+      .invite(householdId, trimmed, relation, email)
+      .then(({ member }) => {
+        setState((prev) => ({
+          ...prev,
+          members: prev.members.some((m) => m.id === member.id)
+            ? prev.members.filter((m) => m.id !== tempId)
+            : prev.members.map((m) => (m.id === tempId ? member : m)),
+        }));
+      })
+      .catch(() => {});
     return newMember;
-  }, []);
+  }, [state.members, state.user]);
 
   const removeMember = useCallback((id: string) => {
     setState((prev) => ({ ...prev, members: prev.members.filter((m) => m.id !== id || m.relation === 'Owner') }));
@@ -191,19 +209,19 @@ export function useRoutineStore(): UseRoutineStoreReturn {
 
   const signIn = useCallback(async (email: string, password: string) => {
     const { user, token } = await api.auth.signin(email, password);
-    setState((prev) => ({ ...prev, user: { ...user, signedIn: true, token }, signedIn: true }));
+    setState((prev) => ({ ...prev, user: { ...user, signedIn: true, token }, signedIn: true, members: [], tasks: [], notifications: [] }));
     await loadData(user.id);
   }, []);
 
   const signUp = useCallback(async (name: string, email: string, password: string) => {
     const { user, token } = await api.auth.signup(name, email, password);
-    setState((prev) => ({ ...prev, user: { ...user, signedIn: true, token }, signedIn: true }));
+    setState((prev) => ({ ...prev, user: { ...user, signedIn: true, token }, signedIn: true, members: [], tasks: [], notifications: [] }));
     await loadData(user.id);
   }, []);
 
   const demoSignIn = useCallback(async (email: string) => {
     const { user, token } = await api.auth.demoSignin(email);
-    setState((prev) => ({ ...prev, user: { ...user, signedIn: true, token }, signedIn: true }));
+    setState((prev) => ({ ...prev, user: { ...user, signedIn: true, token }, signedIn: true, members: [], tasks: [], notifications: [] }));
     await loadData(user.id);
   }, []);
 

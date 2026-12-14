@@ -22,6 +22,10 @@ const NAV_ITEMS: { id: AppScreen; label: string; icon: string }[] = [
   { id: 'account-access', label: 'Profile', icon: 'person' },
 ];
 
+function isLinkedMember(member: HouseholdMember): boolean {
+  return member.linked ?? (member.status === 'active' && !!member.userId);
+}
+
 export function AppShell({
   activeScreen,
   onNavigate,
@@ -126,6 +130,11 @@ export function AppShell({
                     <div className="min-w-0 flex-1">
                       <div className="font-label text-[13px] font-medium text-ink truncate">
                         {member.name}
+                      </div>
+                      <div className="font-label text-[11px] text-ink-2 truncate">
+                        {isLinkedMember(member)
+                          ? member.email || member.relation
+                          : `Pending invite${member.invitedEmail ? ` · ${member.invitedEmail}` : ''}`}
                       </div>
                     </div>
                     <span className="font-label text-[11px] text-ink-2 shrink-0">
