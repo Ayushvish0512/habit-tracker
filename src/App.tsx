@@ -17,13 +17,39 @@ import { ServerWakeup } from './components/ServerWakeup';
 import { useRoutineStore } from './hooks/useRoutineStore';
 import { AppScreen, RoutineTask, MemberRelation } from './types';
 
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { signedIn } = useRoutineStore();
+function AuthLoading() {
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center" aria-busy="true">
+      <span className="font-label text-[14px] leading-5 text-ink-2 animate-pulse">
+        Loading RoutineSync…
+      </span>
+    </div>
+  );
+}
+
+function ProtectedRoute({
+  children,
+  signedIn,
+  loading,
+}: {
+  children: React.ReactNode;
+  signedIn: boolean;
+  loading: boolean;
+}) {
+  if (loading) return <AuthLoading />;
   return signedIn ? <>{children}</> : <Navigate to="/signin" replace />;
 }
 
-function PublicRoute({ children }: { children: React.ReactNode }) {
-  const { signedIn } = useRoutineStore();
+function PublicRoute({
+  children,
+  signedIn,
+  loading,
+}: {
+  children: React.ReactNode;
+  signedIn: boolean;
+  loading: boolean;
+}) {
+  if (loading) return <AuthLoading />;
   return !signedIn ? <>{children}</> : <Navigate to="/dashboard" replace />;
 }
 
@@ -209,6 +235,8 @@ function AppRoutes() {
     tasks,
     settings,
     notifications,
+    signedIn,
+    loading,
     toggleTask,
     addTask,
     updateTask,
@@ -279,7 +307,7 @@ function AppRoutes() {
       <Route
         path="/"
         element={
-          <PublicRoute>
+          <PublicRoute signedIn={signedIn} loading={loading}>
             <HomePage />
           </PublicRoute>
         }
@@ -287,7 +315,7 @@ function AppRoutes() {
       <Route
         path="/signin"
         element={
-          <PublicRoute>
+          <PublicRoute signedIn={signedIn} loading={loading}>
             <SignInPage
               onSignIn={async (email: string, password: string) => {
                 await signIn(email, password);
@@ -310,7 +338,7 @@ function AppRoutes() {
       <Route
         path="/dashboard"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute signedIn={signedIn} loading={loading}>
             <DashboardLayout
               activeScreen="dashboard"
               setActiveScreen={setActiveScreen}
@@ -349,7 +377,7 @@ function AppRoutes() {
       <Route
         path="/new-task"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute signedIn={signedIn} loading={loading}>
             <DashboardLayout
               activeScreen="new-task"
               setActiveScreen={setActiveScreen}
@@ -388,7 +416,7 @@ function AppRoutes() {
       <Route
         path="/tasks"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute signedIn={signedIn} loading={loading}>
             <DashboardLayout
               activeScreen="tasks"
               setActiveScreen={setActiveScreen}
@@ -427,7 +455,7 @@ function AppRoutes() {
       <Route
         path="/habits"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute signedIn={signedIn} loading={loading}>
             <DashboardLayout
               activeScreen="habits"
               setActiveScreen={setActiveScreen}
@@ -466,7 +494,7 @@ function AppRoutes() {
       <Route
         path="/account-access"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute signedIn={signedIn} loading={loading}>
             <DashboardLayout
               activeScreen="account-access"
               setActiveScreen={setActiveScreen}

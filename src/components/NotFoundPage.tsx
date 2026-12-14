@@ -54,7 +54,7 @@ export function NotFoundPage() {
       <main className="relative z-10 flex flex-col items-center text-center gap-gutter-xl my-auto py-gutter-xl">
         <div className="w-full overflow-hidden rounded-lg border border-line bg-surface shadow-sm">
           <ResilientImage
-            src="https://lh3.googleusercontent.com/aida/ALJJyrD7klLG1DVPqCafyBmDSVeOMt8_sQSyVZwq7LM-4ciXwo86d1cd_uL6DWG546430uL2JMb0VMxyA6FxO4bVvT-aJmnC1Vf9xot-pujapAPOh52guDvNtlRxEzoyqixYafSByuXveJNmpGKF_0-nkJYwec9eSi46UXgB2agGtN3MJ_6yKzIDP4299wM76zZnDEG53PsVyJA_ZWjlzzhKM8RbgTOF9-gTbtV75kzsxSRfSOT6IgWi"
+            src=""
             alt="Cute 404 numbers standing on a dusty floor with corner spider webs"
             variant="banner"
             fallbackText="404 - Page Not Found"

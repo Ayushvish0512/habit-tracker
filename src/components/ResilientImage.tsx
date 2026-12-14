@@ -8,6 +8,10 @@ interface ResilientImageProps {
   variant?: 'avatar' | 'banner';
 }
 
+// URLs that already failed once in this session (e.g. expired hotlinks
+// returning 403) are remembered so remounts never re-request them.
+const failedSrcs = new Set<string>();
+
 export function ResilientImage({
   src,
   alt,
@@ -16,8 +20,9 @@ export function ResilientImage({
   variant = 'avatar',
 }: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
+  const showFallback = !src || failed || failedSrcs.has(src);
 
-  if (!src || failed) {
+  if (showFallback) {
     if (variant === 'banner') {
       return (
         <div
@@ -58,7 +63,10 @@ export function ResilientImage({
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
+      onError={() => {
+        if (src) failedSrcs.add(src);
+        setFailed(true);
+      }}
       className={className}
     />
   );

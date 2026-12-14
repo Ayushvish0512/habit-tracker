@@ -72,7 +72,7 @@ export function HomePage() {
         <section aria-label="Welcome to RoutineSync Demo" className="flex flex-col gap-5">
           <div className="relative overflow-hidden rounded-2xl border border-line bg-surface shadow-sm group">
             <ResilientImage
-              src="https://lh3.googleusercontent.com/aida/ALJJyrBW7XKdOAmuTlG-HDcKJRKMd_HKEfFKIl6CUdGQB_x17V5YCTOSCg4lGr-XJ3ZaLfQnDdRo0sDy3AhBMdrLjA-LGOtMJEPj7O3PIh_FBjpW8Yjwp1eCRvK_FZV_K0NGNRAZk9WbVOTqYsprztmDeoD6N5MkPyeUTQzQ2wBZLZKPRULvzaji6JFXygtIVwrXDQOOao-1PT56lzlS8wn5dJXGve-FNLqfIi7dc-Q1LRwGZTii"
+              src=""
               alt="Sunlit home desk with daily planner and coffee mug"
               variant="banner"
               fallbackText="RoutineSync · Sunlit Daily Planner"
