@@ -72,7 +72,7 @@ Route `/privacy` (`src/components/PrivacyPolicyPage.tsx`), linked from the home-
 
 ## Run locally
 
-Prerequisites: Node.js, and the backend running on port 5000 (see `habit-sync/README.md`).
+Prerequisites: Node.js, and the backend running on port 5000 (see `habit-sync/README.md`) — the local backend uses the same Atlas database as Render production (there is no local MongoDB), so accounts/data are identical in dev and prod.
 
 ```bash
 npm install

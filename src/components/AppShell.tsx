@@ -133,8 +133,8 @@ export function AppShell({
                       </div>
                       <div className="font-label text-[11px] text-ink-2 truncate">
                         {isLinkedMember(member)
-                          ? member.email || member.relation
-                          : `Pending invite${member.invitedEmail ? ` · ${member.invitedEmail}` : ''}`}
+                          ? `${member.email || member.relation}${member.householdName ? ` · ${member.householdName}` : ''}`
+                          : `Pending invite${member.invitedEmail ? ` · ${member.invitedEmail}` : ''}${member.householdName ? ` · ${member.householdName}` : ''}`}
                       </div>
                     </div>
                     <span className="font-label text-[11px] text-ink-2 shrink-0">

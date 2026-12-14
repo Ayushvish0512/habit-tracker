@@ -28,6 +28,16 @@ export function AccountAccessView({
   const isLinkedMember = (m: HouseholdMember) => m.linked ?? (m.status === 'active' && !!m.userId);
   const sharedMembers = members.filter((m) => m.relation !== 'Owner');
   const linkedMembers = members.filter(isLinkedMember);
+  const switcherMembers: HouseholdMember[] = [];
+  for (const m of linkedMembers) {
+    const key = m.email || m.name;
+    const idx = switcherMembers.findIndex((x) => (x.email || x.name) === key);
+    if (idx === -1) {
+      switcherMembers.push(m);
+    } else if (m.relation === 'Owner' && switcherMembers[idx].relation !== 'Owner') {
+      switcherMembers[idx] = m;
+    }
+  }
 
   const handleInviteSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -148,7 +158,7 @@ export function AccountAccessView({
                 {sharedMembers.map((member) => (
                   <span
                     key={member.id}
-                    title={member.email || member.invitedEmail || member.name}
+                    title={`${member.email || member.invitedEmail || member.name}${member.householdName ? ` · ${member.householdName}` : ''}`}
                     className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full bg-surface-2 text-ink border border-line"
                   >
                     <span className="font-label text-[12px] leading-4 font-semibold">
@@ -268,7 +278,7 @@ export function AccountAccessView({
               <span className="font-label text-[12px] text-ink-2">Linked accounts only</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {linkedMembers.map((member) => {
+              {switcherMembers.map((member) => {
                 const isCurrent = member.email ? member.email === user.email : user.name === member.name;
                 return (
                   <button
@@ -299,6 +309,9 @@ export function AccountAccessView({
                       <div className="font-label text-[11px] text-ink-2 truncate">{member.relation}</div>
                       {member.email && (
                         <div className="font-label text-[11px] text-ink-2 truncate">{member.email}</div>
+                      )}
+                      {member.householdName && (
+                        <div className="font-label text-[11px] text-ink-2 truncate">{member.householdName}</div>
                       )}
                     </div>
                     {isCurrent && (

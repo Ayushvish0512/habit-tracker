@@ -18,6 +18,7 @@ export type NotificationType = 'assigned' | 'reminder' | 'missed' | 'invite';
 export interface HouseholdMember {
   id: string;
   householdId?: string;
+  householdName?: string;
   userId?: string;
   displayName: string;
   name: string;
