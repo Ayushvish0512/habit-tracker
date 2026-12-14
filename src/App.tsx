@@ -10,6 +10,7 @@ import { HabitsView } from './components/HabitsView';
 import { NewTaskView } from './components/NewTaskView';
 import { NotificationsModal } from './components/NotificationsModal';
 import { NotFoundPage } from './components/NotFoundPage';
+import { PrivacyPolicyPage } from './components/PrivacyPolicyPage';
 import { TaskDetailModal } from './components/TaskDetailModal';
 import { TasksView } from './components/TasksView';
 import { ServerWakeup } from './components/ServerWakeup';
@@ -497,6 +498,7 @@ function AppRoutes() {
         }
       />
       <Route path="/wakeup" element={<ServerWakeup />} />
+      <Route path="/privacy" element={<PrivacyPolicyPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

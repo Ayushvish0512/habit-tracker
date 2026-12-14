@@ -9,7 +9,10 @@ import {
   NewTaskInput,
 } from '../types';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+// Empty by default: requests go to same-origin /api/* and are proxied to the
+// backend (Vite dev proxy locally, Netlify redirect in production). Set
+// VITE_API_URL only to call the backend directly (skips the proxy).
+const API_BASE = import.meta.env.VITE_API_URL ?? '';
 
 async function request(path: string, options: RequestInit = {}): Promise<Response> {
   const res = await fetch(`${API_BASE}${path}`, {

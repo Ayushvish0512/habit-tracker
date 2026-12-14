@@ -1,0 +1,25 @@
+# Netlify config for the RoutineSync frontend (habit-tracker).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Proxy API calls to the Render-hosted Python backend (habit-sync) so the
+# frontend uses same-origin /api/* requests and the backend URL stays hidden.
+# Update the host below if your Render service URL changes.
+[[redirects]]
+  from = "/api/*"
+  to = "https://habit-sync-noii.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/health"
+  to = "https://habit-sync-noii.onrender.com/health"
+  status = 200
+  force = true
+
+# SPA fallback: serve the app shell for client-side routes.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

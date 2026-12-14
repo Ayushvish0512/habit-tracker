@@ -8,7 +8,7 @@ const ESTIMATED_WAKE_MS = 80000; // progress ramp 0% -> 95% across ~80s
 
 type Phase = 'idle' | 'waking' | 'ready';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE = import.meta.env.VITE_API_URL ?? '';
 const HEALTH_ENDPOINT = `${API_BASE}/health`;
 
 function formatElapsed(ms: number): string {

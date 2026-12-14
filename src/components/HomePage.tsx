@@ -300,6 +300,14 @@ export function HomePage() {
           </article>
         </section>
       </main>
+
+      <footer className="w-full max-w-6xl mx-auto flex items-center justify-center gap-2 pb-2 text-xs text-ink-2">
+        <span>© 2026 RoutineSync</span>
+        <span aria-hidden="true">·</span>
+        <Link to="/privacy" className="font-semibold text-primary hover:opacity-80">
+          Privacy Policy
+        </Link>
+      </footer>
     </div>
   );
 }
