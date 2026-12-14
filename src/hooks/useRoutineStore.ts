@@ -31,6 +31,7 @@ export interface UseRoutineStoreReturn {
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
   signIn: (email: string, password: string) => Promise<void>;
+  signUp: (name: string, email: string, password: string) => Promise<void>;
   demoSignIn: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
   resetDemoData: () => void;
@@ -194,6 +195,12 @@ export function useRoutineStore(): UseRoutineStoreReturn {
     await loadData(user.id);
   }, []);
 
+  const signUp = useCallback(async (name: string, email: string, password: string) => {
+    const { user, token } = await api.auth.signup(name, email, password);
+    setState((prev) => ({ ...prev, user: { ...user, signedIn: true, token }, signedIn: true }));
+    await loadData(user.id);
+  }, []);
+
   const demoSignIn = useCallback(async (email: string) => {
     const { user, token } = await api.auth.demoSignin(email);
     setState((prev) => ({ ...prev, user: { ...user, signedIn: true, token }, signedIn: true }));
@@ -235,6 +242,7 @@ export function useRoutineStore(): UseRoutineStoreReturn {
     markNotificationRead,
     markAllNotificationsRead,
     signIn,
+    signUp,
     demoSignIn,
     signOut,
     resetDemoData,

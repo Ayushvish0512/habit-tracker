@@ -5,12 +5,31 @@ import { ResilientImage } from './ResilientImage';
 const LAST_EMAIL_KEY = 'routinesync_last_email';
 
 interface SignInPageProps {
-  onSignIn: (email: string, password: string) => void;
-  onDemoSignIn: (email: string) => void;
+  onSignIn: (email: string, password: string) => Promise<void>;
+  onSignUp: (name: string, email: string, password: string) => Promise<void>;
+  onDemoSignIn: (email: string) => Promise<void>;
   members: Array<{ id: string; name: string; email?: string; avatarUrl?: string; relation: string }>;
 }
 
-export function SignInPage({ onSignIn, onDemoSignIn, members }: SignInPageProps) {
+function authErrorMessage(err: unknown, fallback: string): string {
+  const raw = err instanceof Error ? err.message : '';
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed?.detail) return String(parsed.detail);
+  } catch {
+    // Not a JSON API error — fall through to the fallback/generic message.
+  }
+  if (raw.includes('Failed to fetch') || raw.includes('NetworkError')) {
+    return 'Could not reach the server. If it is waking up, try again in a moment.';
+  }
+  return fallback;
+}
+
+export function SignInPage({ onSignIn, onSignUp, onDemoSignIn, members }: SignInPageProps) {
+  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const isSignUp = mode === 'signup';
+  const [name, setName] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [email, setEmail] = useState(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem(LAST_EMAIL_KEY) || 'alex@routinesync.app';
@@ -20,6 +39,7 @@ export function SignInPage({ onSignIn, onDemoSignIn, members }: SignInPageProps)
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
 
   useEffect(() => {
@@ -28,31 +48,73 @@ export function SignInPage({ onSignIn, onDemoSignIn, members }: SignInPageProps)
     }
   }, [email, rememberMe]);
 
-  const handleSubmit = (e: FormEvent) => {
+  const switchMode = (next: 'signin' | 'signup') => {
+    setMode(next);
+    setError('');
+    setPassword('');
+    setConfirmPassword('');
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
 
-    if (!email.trim()) {
+    const trimmedEmail = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setError('Enter a valid email address');
       return;
     }
     if (!password.trim()) {
-      setError('Enter your password (demo: any password works)');
+      setError('Enter your password');
       return;
     }
+    if (isSignUp) {
+      if (!name.trim()) {
+        setError('Enter your full name');
+        return;
+      }
+      if (password.length < 6) {
+        setError('Use a password with at least 6 characters');
+        return;
+      }
+      if (confirmPassword !== password) {
+        setError('Passwords do not match');
+        return;
+      }
+    }
 
-    onSignIn(email, password);
+    setSubmitting(true);
+    try {
+      if (isSignUp) {
+        await onSignUp(name.trim(), trimmedEmail, password);
+      } else {
+        await onSignIn(trimmedEmail, password);
+      }
+    } catch (err) {
+      setError(
+        authErrorMessage(
+          err,
+          isSignUp ? 'Could not create your account. Please try again.' : 'Invalid email or password.'
+        )
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const handleDemoSignIn = (memberEmail: string) => {
+  const handleDemoSignIn = async (memberEmail: string) => {
     setEmail(memberEmail);
     setPassword('demo');
     setError('');
-    onDemoSignIn(memberEmail);
+    try {
+      await onDemoSignIn(memberEmail);
+    } catch (err) {
+      setError(authErrorMessage(err, 'Could not sign in to the demo account. Please try again.'));
+    }
   };
 
   const handleForgotPassword = () => {
-    setError(`Reset instructions sent to ${email || 'your email'}. (Demo: use any password)`);
+    setError('Password reset is not available yet. Demo accounts use the password "demo".');
   };
 
   return (
@@ -88,18 +150,49 @@ export function SignInPage({ onSignIn, onDemoSignIn, members }: SignInPageProps)
 
           <div className="flex flex-col gap-1">
             <h1 className="font-display text-[28px] leading-[34px] font-bold tracking-[-0.4px] text-ink text-balance">
-              Welcome to RoutineSync
+              {isSignUp ? 'Create your account' : 'Welcome to RoutineSync'}
             </h1>
             <p className="font-body text-[14px] leading-5 text-ink-2 text-pretty">
-              Sign in to manage shared household routines
+              {isSignUp
+                ? 'Enroll in RoutineSync to manage shared household routines'
+                : 'Sign in to manage shared household routines'}
             </p>
           </div>
         </header>
 
         {/* Auth Form Card */}
-        <section aria-label="Sign in">
+        <section aria-label={isSignUp ? 'Create account' : 'Sign in'}>
           <article className="bg-surface text-on-surface border border-line rounded-2xl p-4 shadow-sm flex flex-col gap-4">
             <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
+              {/* Full Name Input (create account only) */}
+              {isSignUp && (
+                <label className="w-full flex flex-col gap-1">
+                  <span className="font-label text-[12px] leading-4 font-semibold text-ink">
+                    Full name
+                  </span>
+                  <div className="relative flex items-center">
+                    <span
+                      aria-hidden="true"
+                      className="material-symbols-outlined text-[20px] text-ink-2 absolute left-3 pointer-events-none"
+                    >
+                      person
+                    </span>
+                    <input
+                      type="text"
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        setError('');
+                      }}
+                      placeholder="Your name"
+                      autoComplete="name"
+                      required
+                      className="w-full min-h-[44px] pl-10 pr-3 py-2 rounded-lg bg-surface-2 text-ink placeholder:text-ink-2 border border-line text-[14px] focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-surface"
+                    />
+                  </div>
+                </label>
+              )}
+
               {/* Email Input */}
               <label className="w-full flex flex-col gap-1">
                 <span className="font-label text-[12px] leading-4 font-semibold text-ink">
@@ -134,13 +227,15 @@ export function SignInPage({ onSignIn, onDemoSignIn, members }: SignInPageProps)
                   <span className="font-label text-[12px] leading-4 font-semibold text-ink">
                     Password
                   </span>
-                  <button
-                    type="button"
-                    onClick={handleForgotPassword}
-                    className="font-label text-[12px] leading-4 font-medium text-ink-2 hover:text-primary underline-offset-2 hover:underline cursor-pointer"
-                  >
-                    Forgot password?
-                  </button>
+                  {!isSignUp && (
+                    <button
+                      type="button"
+                      onClick={handleForgotPassword}
+                      className="font-label text-[12px] leading-4 font-medium text-ink-2 hover:text-primary underline-offset-2 hover:underline cursor-pointer"
+                    >
+                      Forgot password?
+                    </button>
+                  )}
                 </div>
                 <div className="relative flex items-center">
                   <span
@@ -156,7 +251,8 @@ export function SignInPage({ onSignIn, onDemoSignIn, members }: SignInPageProps)
                       setPassword(e.target.value);
                       setError('');
                     }}
-                    autoComplete="current-password"
+                    placeholder={isSignUp ? 'At least 6 characters' : undefined}
+                    autoComplete={isSignUp ? 'new-password' : 'current-password'}
                     required
                     className="w-full min-h-[44px] pl-10 pr-11 py-2 rounded-lg bg-surface-2 text-ink placeholder:text-ink-2 border border-line text-[14px] focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-surface"
                   />
@@ -173,7 +269,37 @@ export function SignInPage({ onSignIn, onDemoSignIn, members }: SignInPageProps)
                 </div>
               </label>
 
+              {/* Confirm Password Input (create account only) */}
+              {isSignUp && (
+                <label className="w-full flex flex-col gap-1">
+                  <span className="font-label text-[12px] leading-4 font-semibold text-ink">
+                    Confirm password
+                  </span>
+                  <div className="relative flex items-center">
+                    <span
+                      aria-hidden="true"
+                      className="material-symbols-outlined text-[20px] text-ink-2 absolute left-3 pointer-events-none"
+                    >
+                      lock
+                    </span>
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={confirmPassword}
+                      onChange={(e) => {
+                        setConfirmPassword(e.target.value);
+                        setError('');
+                      }}
+                      placeholder="Repeat your password"
+                      autoComplete="new-password"
+                      required
+                      className="w-full min-h-[44px] pl-10 pr-3 py-2 rounded-lg bg-surface-2 text-ink placeholder:text-ink-2 border border-line text-[14px] focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-surface"
+                    />
+                  </div>
+                </label>
+              )}
+
               {/* Remember Me */}
+              {!isSignUp && (
               <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
@@ -185,6 +311,7 @@ export function SignInPage({ onSignIn, onDemoSignIn, members }: SignInPageProps)
                   Remember me
                 </span>
               </label>
+              )}
 
               {error && (
                 <p className="font-label text-[12px] text-danger bg-danger/10 border border-danger/20 rounded-lg px-3 py-2">
@@ -195,12 +322,45 @@ export function SignInPage({ onSignIn, onDemoSignIn, members }: SignInPageProps)
               {/* Primary Sign In */}
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary transition-all duration-150 hover:opacity-90 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
+                disabled={submitting}
+                className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary transition-all duration-150 hover:opacity-90 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
               >
                 <span className="font-label text-[14px] leading-5 font-semibold">
-                  Sign In
+                  {submitting
+                    ? isSignUp
+                      ? 'Creating account…'
+                      : 'Signing in…'
+                    : isSignUp
+                      ? 'Create Account'
+                      : 'Sign In'}
                 </span>
               </button>
+
+              <p className="text-center font-label text-[12px] leading-4 text-ink-2">
+                {isSignUp ? (
+                  <>
+                    Already have an account?{' '}
+                    <button
+                      type="button"
+                      onClick={() => switchMode('signin')}
+                      className="font-semibold text-primary hover:underline underline-offset-2 cursor-pointer"
+                    >
+                      Sign in
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    New to RoutineSync?{' '}
+                    <button
+                      type="button"
+                      onClick={() => switchMode('signup')}
+                      className="font-semibold text-primary hover:underline underline-offset-2 cursor-pointer"
+                    >
+                      Create account
+                    </button>
+                  </>
+                )}
+              </p>
             </form>
 
             <div className="flex items-center gap-3">
@@ -225,6 +385,7 @@ export function SignInPage({ onSignIn, onDemoSignIn, members }: SignInPageProps)
             </button>
 
             {/* Quick Demo Account Switcher */}
+            {!isSignUp && (
             <div className="pt-2 border-t border-line">
               <p className="font-label text-[12px] leading-4 font-medium text-ink-2 text-center mb-3">
                 Quick demo accounts (click to sign in)
@@ -253,9 +414,10 @@ export function SignInPage({ onSignIn, onDemoSignIn, members }: SignInPageProps)
                 ))}
               </div>
               <p className="font-label text-[10px] leading-4 text-ink-2 text-center mt-2">
-                Demo mode: any password works
+                Demo accounts use the password &ldquo;demo&rdquo;
               </p>
             </div>
+            )}
           </article>
         </section>
       </div>

@@ -219,6 +219,7 @@ function AppRoutes() {
     markNotificationRead,
     markAllNotificationsRead,
     signIn,
+    signUp,
     demoSignIn,
     signOut,
   } = useRoutineStore();
@@ -288,8 +289,12 @@ function AppRoutes() {
         element={
           <PublicRoute>
             <SignInPage
-              onSignIn={async (email: string) => {
-                await signIn(email, 'password');
+              onSignIn={async (email: string, password: string) => {
+                await signIn(email, password);
+                navigate('/dashboard', { replace: true });
+              }}
+              onSignUp={async (name: string, email: string, password: string) => {
+                await signUp(name, email, password);
                 navigate('/dashboard', { replace: true });
               }}
               onDemoSignIn={async (email: string) => {
