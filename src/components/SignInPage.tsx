@@ -1,6 +1,7 @@
 import { useState, FormEvent, useEffect } from 'react';
 import { DESIGN_IMAGES } from '../data/initialData';
 import { ResilientImage } from './ResilientImage';
+import { Link } from 'react-router-dom';
 
 const LAST_EMAIL_KEY = 'routinesync_last_email';
 
@@ -121,10 +122,10 @@ export function SignInPage({ onSignIn, onSignUp, onDemoSignIn, members }: SignIn
   };
 
   return (
-    <div className="min-h-screen bg-background px-4 py-6 flex flex-col justify-center">
-      <div className="max-w-[390px] mx-auto w-full">
+    <div className="min-h-screen w-full bg-background lg:grid lg:grid-cols-[1.05fr_1fr]">
+      <div className="contents">
         {/* Brand & Editorial Hero */}
-        <header className="flex flex-col gap-5 mb-8">
+        <header className="flex flex-col gap-6 px-5 pt-8 pb-6 sm:px-8 sm:pt-10 lg:col-start-1 lg:px-12 lg:pt-16 xl:px-16">
           <div className="flex items-center justify-between">
             <div className="inline-flex items-center gap-2">
               <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary text-on-primary">
@@ -147,15 +148,15 @@ export function SignInPage({ onSignIn, onSignUp, onDemoSignIn, members }: SignIn
               alt="Sunlit home desk with daily planner and coffee mug"
               variant="banner"
               fallbackText="RoutineSync · Sunlit Daily Planner"
-              className="w-full h-36 object-cover"
+              className="w-full h-48 sm:h-60 lg:h-64 xl:h-80 object-cover"
             />
           </div>
 
           <div className="flex flex-col gap-1">
-            <h1 className="font-display text-[28px] leading-[34px] font-bold tracking-[-0.4px] text-ink text-balance">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15] font-bold tracking-tight text-ink text-balance">
               {isSignUp ? 'Create your account' : 'Welcome to RoutineSync'}
             </h1>
-            <p className="font-body text-[14px] leading-5 text-ink-2 text-pretty">
+            <p className="font-body text-base sm:text-lg leading-relaxed text-ink-2 text-pretty">
               {isSignUp
                 ? 'Enroll in RoutineSync to manage shared household routines'
                 : 'Sign in to manage shared household routines'}
@@ -164,9 +165,9 @@ export function SignInPage({ onSignIn, onSignUp, onDemoSignIn, members }: SignIn
         </header>
 
         {/* Auth Form Card */}
-        <section aria-label={isSignUp ? 'Create account' : 'Sign in'}>
-          <article className="bg-surface text-on-surface border border-line rounded-2xl p-4 shadow-sm flex flex-col gap-4">
-            <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
+        <section aria-label={isSignUp ? 'Create account' : 'Sign in'} className="px-4 pb-12 sm:px-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-0 lg:self-start lg:flex lg:h-screen lg:items-center lg:overflow-y-auto lg:border-l lg:border-line lg:bg-surface-2/60 lg:px-10 lg:py-12 lg:pb-12 xl:px-16">
+          <article className="mx-auto flex w-full max-w-[440px] flex-col gap-5 bg-surface text-on-surface border border-line rounded-2xl p-6 sm:p-7 shadow-sm lg:shadow-md">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
               {/* Full Name Input (create account only) */}
               {isSignUp && (
                 <label className="w-full flex flex-col gap-1">
@@ -190,7 +191,7 @@ export function SignInPage({ onSignIn, onSignUp, onDemoSignIn, members }: SignIn
                       placeholder="Your name"
                       autoComplete="name"
                       required
-                      className="w-full min-h-[44px] pl-10 pr-3 py-2 rounded-lg bg-surface-2 text-ink placeholder:text-ink-2 border border-line text-[14px] focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-surface"
+                      className="w-full min-h-[52px] pl-10 pr-3 py-3 rounded-lg bg-surface-2 text-ink placeholder:text-ink-2 border border-line text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-surface"
                     />
                   </div>
                 </label>
@@ -219,7 +220,7 @@ export function SignInPage({ onSignIn, onSignUp, onDemoSignIn, members }: SignIn
                     inputMode="email"
                     autoComplete="email"
                     required
-                    className="w-full min-h-[44px] pl-10 pr-3 py-2 rounded-lg bg-surface-2 text-ink placeholder:text-ink-2 border border-line text-[14px] focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-surface"
+                    className="w-full min-h-[52px] pl-10 pr-3 py-3 rounded-lg bg-surface-2 text-ink placeholder:text-ink-2 border border-line text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-surface"
                   />
                 </div>
               </label>
@@ -257,7 +258,7 @@ export function SignInPage({ onSignIn, onSignUp, onDemoSignIn, members }: SignIn
                     placeholder={isSignUp ? 'At least 6 characters' : undefined}
                     autoComplete={isSignUp ? 'new-password' : 'current-password'}
                     required
-                    className="w-full min-h-[44px] pl-10 pr-11 py-2 rounded-lg bg-surface-2 text-ink placeholder:text-ink-2 border border-line text-[14px] focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-surface"
+                    className="w-full min-h-[52px] pl-10 pr-11 py-3 rounded-lg bg-surface-2 text-ink placeholder:text-ink-2 border border-line text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-surface"
                   />
                   <button
                     type="button"
@@ -295,7 +296,7 @@ export function SignInPage({ onSignIn, onSignUp, onDemoSignIn, members }: SignIn
                       placeholder="Repeat your password"
                       autoComplete="new-password"
                       required
-                      className="w-full min-h-[44px] pl-10 pr-3 py-2 rounded-lg bg-surface-2 text-ink placeholder:text-ink-2 border border-line text-[14px] focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-surface"
+                      className="w-full min-h-[52px] pl-10 pr-3 py-3 rounded-lg bg-surface-2 text-ink placeholder:text-ink-2 border border-line text-base focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-surface"
                     />
                   </div>
                 </label>
@@ -326,9 +327,9 @@ export function SignInPage({ onSignIn, onSignUp, onDemoSignIn, members }: SignIn
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary transition-all duration-150 hover:opacity-90 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 min-h-[52px] px-5 py-3 rounded-full bg-primary text-on-primary transition-all duration-150 hover:opacity-90 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
               >
-                <span className="font-label text-[14px] leading-5 font-semibold">
+                <span className="font-label text-base leading-6 font-semibold">
                   {submitting
                     ? isSignUp
                       ? 'Creating account…'
@@ -377,12 +378,12 @@ export function SignInPage({ onSignIn, onSignUp, onDemoSignIn, members }: SignIn
             <button
               type="button"
               onClick={() => handleDemoSignIn('alex@routinesync.app')}
-              className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-surface-2 text-ink border border-line transition-colors duration-150 hover:bg-primary-soft cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 min-h-[52px] px-5 py-3 rounded-full bg-surface-2 text-ink border border-line transition-colors duration-150 hover:bg-primary-soft cursor-pointer"
             >
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                 passkey
               </span>
-              <span className="font-label text-[14px] leading-5 font-semibold">
+              <span className="font-label text-base leading-6 font-semibold">
                 Continue with Passkey
               </span>
             </button>
@@ -422,6 +423,70 @@ export function SignInPage({ onSignIn, onSignUp, onDemoSignIn, members }: SignIn
             </div>
             )}
           </article>
+        </section>
+
+        {/* Scrollable info panel (left column on laptop/tablet) */}
+        <section aria-label="Why RoutineSync" className="px-5 pb-16 sm:px-8 lg:col-start-1 lg:row-start-2 lg:px-12 lg:pb-20 xl:px-16">
+          <div className="flex flex-col gap-6 sm:gap-8">
+            <div className="flex flex-col gap-2">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-ink">Why RoutineSync</h2>
+              <p className="text-ink-2 leading-relaxed">One shared workspace for household routines, habits, and errands.</p>
+            </div>
+            {[
+              {
+                icon: 'calendar_month',
+                bg: 'bg-primary-soft',
+                text: 'text-primary',
+                title: 'Flexible Task Timing',
+                desc: 'Schedule one-time errands, daily habits, biweekly chores, whole-day reminders, or exact-time alerts like 08:00 AM medicine.',
+              },
+              {
+                icon: 'group',
+                bg: 'bg-[#C46300]/10',
+                text: 'text-[#C46300]',
+                title: 'Shared & Private Profiles',
+                desc: 'Let family and friends add tasks to your shared list, while marking personal plans as Self (Private) so only you can see them.',
+              },
+              {
+                icon: 'local_fire_department',
+                bg: 'bg-[#008F8B]/10',
+                text: 'text-[#008F8B]',
+                title: 'Built-in Habit Tracker',
+                desc: 'Follow daily streaks and completion rates across your household without switching to a separate habit app.',
+              },
+            ].map((feature, i) => (
+              <article
+                key={i}
+                className="flex items-start gap-4 rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-7"
+              >
+                <span
+                  className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${feature.bg} ${feature.text}`}
+                >
+                  <span className="material-symbols-outlined text-2xl" aria-hidden="true">
+                    {feature.icon}
+                  </span>
+                </span>
+                <div className="flex flex-col gap-1">
+                  <h3 className="font-semibold text-ink">{feature.title}</h3>
+                  <p className="text-sm leading-relaxed text-ink-2">{feature.desc}</p>
+                </div>
+              </article>
+            ))}
+            <article className="rounded-2xl border border-line bg-surface-2 p-6 sm:p-7">
+              <h3 className="font-semibold text-ink">Try the demo first</h3>
+              <p className="mt-1 text-sm leading-relaxed text-ink-2">
+                Use the quick demo accounts in the sign-in panel — Alex, Maya, and Sam all use the
+                password &ldquo;demo&rdquo;. No account needed to explore the shared household.
+              </p>
+            </article>
+            <footer className="flex items-center gap-2 pt-2 text-xs text-ink-2">
+              <span>© 2026 RoutineSync</span>
+              <span aria-hidden="true">·</span>
+              <Link to="/privacy" className="font-semibold text-primary hover:opacity-80">
+                Privacy Policy
+              </Link>
+            </footer>
+          </div>
         </section>
       </div>
     </div>

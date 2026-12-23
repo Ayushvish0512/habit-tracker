@@ -22,7 +22,10 @@ export function NewTaskView({
   const [assigneeMemberId, setAssigneeMemberId] = useState<string>('');
   const [visibility, setVisibility] = useState<Visibility>('shared');
   const [scheduleType, setScheduleType] = useState<ScheduleType>('one_time');
-  const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
+  const [startDate, setStartDate] = useState(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  });
   const [endDate, setEndDate] = useState<string>('');
   const [allDay, setAllDay] = useState(false);
   const [timeOfDay, setTimeOfDay] = useState('14:00');
